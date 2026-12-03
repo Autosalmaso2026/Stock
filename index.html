@@ -108,7 +108,17 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
       <div class="grp">
         <p class="gl">Auto da StockSpark</p>
         <div class="mag-card">
-          <label>Scegli l'auto dal magazzino</label>
+          <label>Filtra</label>
+          <input id="f_text" placeholder="Cerca marca, modello o targa…" autocomplete="off">
+          <div class="two" style="margin-top:8px">
+            <select id="f_marca"><option value="">Tutte le marche</option></select>
+            <select id="f_tipo"><option value="">Nuovo + Usato</option><option value="Usato">Solo usato</option><option value="Nuovo">Solo nuovo</option></select>
+          </div>
+          <div class="two" style="margin-top:8px">
+            <input id="f_pmin" inputmode="numeric" placeholder="Prezzo min €" autocomplete="off">
+            <input id="f_pmax" inputmode="numeric" placeholder="Prezzo max €" autocomplete="off">
+          </div>
+          <label style="margin-top:10px">Scegli l'auto dal magazzino</label>
           <select id="auto_pick"><option value="">— tocca per scegliere —</option></select>
           <div class="mag-status" id="auto_status">Caricamento stock…</div>
           <div class="mag-res" id="auto_res"></div>
@@ -374,9 +384,35 @@ build();
   if(motos.length)html+='<optgroup label="Moto ('+motos.length+')">'+motos.map(opt).join('')+'</optgroup>';
   sel.innerHTML=html;
  }
+ var ALLCARS=[];
+ function num(s){s=(''+(s==null?'':s)).replace(/[^0-9]/g,'');return s?parseInt(s,10):null;}
+ function populateMarche(data){
+  var ms={};data.forEach(function(c){if(c.marca)ms[c.marca]=1;});
+  var arr=Object.keys(ms).sort();var sel=gg('f_marca');if(!sel)return;
+  sel.innerHTML='<option value="">Tutte le marche</option>'+arr.map(function(m){return '<option value="'+esc(m)+'">'+esc(m)+'</option>';}).join('');
+ }
+ function applyFilters(){
+  var q=((gg('f_text')||{}).value||'').trim().toLowerCase();
+  var mk=((gg('f_marca')||{}).value)||'';
+  var tp=((gg('f_tipo')||{}).value)||'';
+  var pmin=num((gg('f_pmin')||{}).value), pmax=num((gg('f_pmax')||{}).value);
+  var out=ALLCARS.filter(function(c){
+   if(mk&&c.marca!==mk)return false;
+   if(tp&&(c.tipo||'')!==tp)return false;
+   var pr=(typeof c.prezzo==='number')?c.prezzo:num(c.prezzo);
+   if(pmin!=null&&(pr==null||pr<pmin))return false;
+   if(pmax!=null&&(pr==null||pr>pmax))return false;
+   if(q){var hay=((c.marca||'')+' '+(c.modello||'')+' '+(c.targa||'')+' '+(c.telaio||'')).toLowerCase();if(hay.indexOf(q)<0)return false;}
+   return true;
+  });
+  render(out);
+  gg('auto_status').textContent=out.length+' veicol'+(out.length===1?'o':'i')+(out.length!==ALLCARS.length?(' su '+ALLCARS.length):'')+' \u2014 tocca il menu per scegliere';
+ }
+ function bindFilters(){['f_text','f_marca','f_tipo','f_pmin','f_pmax'].forEach(function(id){var e=gg(id);if(e&&!e._b){e._b=1;e.addEventListener('input',applyFilters);e.addEventListener('change',applyFilters);}});}
+ function loadData(d){ALLCARS=d;populateMarche(d);render(d);gg('auto_status').textContent=d.length+' veicoli disponibili (auto e moto)';bindFilters();}
  async function init(){
-  for(var i=0;i<MAGAZZINO_URLS.length;i++){try{var r=await fetch(MAGAZZINO_URLS[i],{cache:'no-store'});if(r.ok){var d=await r.json();if(d&&d.length){render(d);gg('auto_status').textContent=d.length+' veicoli disponibili (auto e moto)';return;}}}catch(e){}}
-  render(STOCK);
+  for(var i=0;i<MAGAZZINO_URLS.length;i++){try{var r=await fetch(MAGAZZINO_URLS[i],{cache:'no-store'});if(r.ok){var d=await r.json();if(d&&d.length){loadData(d);return;}}}catch(e){}}
+  ALLCARS=STOCK;populateMarche(STOCK);render(STOCK);bindFilters();
   gg('auto_status').textContent=STOCK.length+' veicoli (campione dimostrativo) \u2014 diventeranno tutti, live, quando colleghiamo il magazzino';
  }
  function pick(){
