@@ -29,12 +29,12 @@ header.app .ttl small{display:block;font-size:11px;font-weight:400;opacity:.6}
 .panel .ph .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .panel .ph h2{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
 .form{padding:6px 18px 20px;max-height:calc(100vh - 150px);overflow:auto}
-@media(max-width:1039px){.form{max-height:none}}
+@media(max-width:1039px){.form{max-height:none}.stage{display:none}.actionbar{position:static;top:auto}#grp_mag{display:none}}
 .grp{margin-top:16px}
 .grp .gl{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:7px}
 .grp .gl::before{content:"";width:14px;height:2px;background:var(--accent);border-radius:2px}
 label{display:block;margin:9px 0 3px;font-size:11.5px;color:#454b54;font-weight:600}
-input,select{width:100%;border:1px solid var(--line);background:var(--field);border-radius:var(--radius-sm);padding:9px 10px;font-size:13px;font-family:inherit;color:var(--ink)}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--field);border-radius:var(--radius-sm);padding:11px 12px;font-size:16px;font-family:inherit;color:var(--ink)}
 input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
 .seg{display:flex;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:var(--radius-sm);padding:4px}
@@ -108,15 +108,14 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;bac
       <div class="grp">
         <p class="gl">Auto da StockSpark</p>
         <div class="mag-card">
-          <label>Scegli o cerca l'auto</label>
-          <input id="auto_pick" list="auto_list" placeholder="Marca, modello o targa…" autocomplete="off">
-          <datalist id="auto_list"></datalist>
+          <label>Scegli l'auto dal magazzino</label>
+          <select id="auto_pick"><option value="">— tocca per scegliere —</option></select>
           <div class="mag-status" id="auto_status">Caricamento stock…</div>
           <div class="mag-res" id="auto_res"></div>
         </div>
       </div>
 
-      <div class="grp">
+      <div class="grp" id="grp_mag">
         <p class="gl">Magazzino (facoltativo)</p>
         <div class="mag-card">
           <label class="btn-file">Carica magazzino di oggi
@@ -364,7 +363,17 @@ build();
  function fmt(n){try{return grp(n);}catch(e){return ''+n;}}
  function labelOf(c){return [c.marca,c.modello].filter(Boolean).join(' ')+(c.targa?(' \u2014 '+c.targa):'')+(c.prezzo?(' \u2014 '+fmt(c.prezzo)+' \u20ac'):'');}
  var LAB={};
- function render(data){LAB={};var dl=gg('auto_list');dl.innerHTML=data.map(function(c){var l=labelOf(c).replace(/"/g,'&quot;');return '<option value="'+l+'">';}).join('');data.forEach(function(c){LAB[labelOf(c)]=c;});}
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+ function render(data){
+  LAB={};var sel=gg('auto_pick');
+  var autos=data.filter(function(c){return (c.classe||'').toLowerCase().indexOf('moto')<0;});
+  var motos=data.filter(function(c){return (c.classe||'').toLowerCase().indexOf('moto')>=0;});
+  function opt(c){var l=labelOf(c);LAB[l]=c;return '<option value="'+esc(l)+'">'+esc(l)+'</option>';}
+  var html='<option value="">— tocca per scegliere —</option>';
+  if(autos.length)html+='<optgroup label="Autovetture ('+autos.length+')">'+autos.map(opt).join('')+'</optgroup>';
+  if(motos.length)html+='<optgroup label="Moto ('+motos.length+')">'+motos.map(opt).join('')+'</optgroup>';
+  sel.innerHTML=html;
+ }
  async function init(){
   for(var i=0;i<MAGAZZINO_URLS.length;i++){try{var r=await fetch(MAGAZZINO_URLS[i],{cache:'no-store'});if(r.ok){var d=await r.json();if(d&&d.length){render(d);gg('auto_status').textContent=d.length+' veicoli disponibili (auto e moto)';return;}}}catch(e){}}
   render(STOCK);
