@@ -235,7 +235,7 @@ function build(){
   const par=t=>'<div style="font-size:8.8pt;line-height:1.5;color:#1a1a1a;margin:0 0 5px">'+t+'</div>';
   const veic=[v('v_marca'),v('v_modello')].filter(Boolean).join(' ');
   let bolloTxt='';
-  if(bollo==='usato') bolloTxt='Il bollo dell\'autoveicolo scade il '+bl(v('b_scad'),90)+' e quindi è da pagare entro '+bl(v('b_entro'),90)+' (per autoveicoli usati non in esenzione).';
+  if(bollo==='usato') bolloTxt='Il bollo dell\'autoveicolo scade il '+bl(v('b_scad'),90)+': da pagare entro il '+bl(v('b_entro'),90)+' (per autoveicoli usati non in esenzione).';
   else if(bollo==='nuovo') bolloTxt='Il bollo dell\'autoveicolo è da pagare entro '+bl(v('b_entro'),90)+' presso gli uffici ACI presentando il libretto di circolazione o il foglio di via (per autoveicoli nuovi e d\'importazione).';
   else if(bollo==='esente') bolloTxt='L\'autoveicolo è in «esenzione bollo»: dovrà recarsi presso gli uffici ACI entro '+bl(v('b_entro'),90)+' con libretto in originale.';
   else bolloTxt='La vettura è stata inserita nell\'elenco di richiesta di sospensione dal pagamento della tassa di proprietà con la data dell\'acquisto '+bl(v('b_acq'),90)+' e sarà inserita nell\'elenco di cessazione della sospensione con la data della vendita.';
