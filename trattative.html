@@ -272,6 +272,13 @@ select.sel{background:var(--panel);border:1px solid var(--line);color:var(--txt)
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="manifest" href="manifest-mag.json">
+<meta name="theme-color" content="#15171c">
+<link rel="apple-touch-icon" href="icon-mag-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Magazzino">
+<link rel="icon" type="image/png" href="icon-mag-192.png">
 </head>
 <body class="show-pool">
 <div class="wrap">
@@ -281,7 +288,8 @@ select.sel{background:var(--panel);border:1px solid var(--line);color:var(--txt)
       <h1>Magazzino interattivo</h1>
       <p>Gestione magazzino · Autosalmaso · stock al <span id="stockdate">—</span> · <span id="hsub"></span> <span id="pricemode" class="pbadge"></span></p>
     </div>
-  </header>
+  <a href="moduli.html" style="margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,.14);padding:8px 13px;border-radius:9px;white-space:nowrap">← AS Tools</a>
+</header>
   <header>
     <div class="kpis">
       <div class="kpi"><div class="v" id="kDealers">0</div><div class="l">Commercianti</div></div>
