@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Magazzino Interattivo — Autosalmaso</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1d212b; --line:#2a2f3a;
+  --txt:#e8eaf0; --mut:#9aa3b2; --mut2:#6b7483;
+  --acc:#c8102e; --acc2:#a50d26;
+  --green:#2fb573; --red:#e2574c; --blue:#4a90d9;
+  --vendita:#4a90d9; --stock:#8a7cc9; --moto:#e08a3c;
+  --chip:#232834;
+  --sh:0 2px 8px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.4}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.wrap{max-width:1500px;margin:0 auto;padding:14px 16px 60px}
+
+/* talloncino AS (coerente coi generatori) */
+header.app{display:flex;align-items:center;gap:15px;background:#1b1b1f;color:#fff;
+  padding:12px 18px;border-bottom:3px solid var(--acc);border-radius:10px 10px 0 0;margin:-14px -16px 16px}
+header.app .applogo{height:40px;flex:0 0 auto}
+header.app h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px;line-height:1.15}
+header.app p{margin:3px 0 0;font-size:11.5px;color:#aeb4bb;letter-spacing:.3px}
+@media(max-width:560px){ header.app{padding:11px 14px;gap:11px} header.app .applogo{height:32px} header.app h1{font-size:15px} }
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 24px;
+  padding:4px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.h-title{font-size:20px;font-weight:700;letter-spacing:.2px}
+.h-title .acc{color:var(--acc)}
+.h-sub{color:var(--mut);font-size:12.5px;margin-top:3px}
+.kpis{display:flex;gap:22px;width:100%;justify-content:space-between;flex-wrap:wrap}
+.kpi{text-align:center;flex:1;min-width:90px}
+.kpi .v{font-size:19px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.kpi .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut2)}
+
+/* price-mode badge */
+.pbadge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:11px;margin-left:4px;vertical-align:1px}
+.pbadge.vendita{background:rgba(74,144,217,.18);color:#7fb4e6;border:1px solid rgba(74,144,217,.4)}
+.pbadge.carico{background:rgba(224,138,60,.18);color:#f0a35c;border:1px solid rgba(224,138,60,.4)}
+
+/* mobile tabs + conguaglio bar (nascosti su desktop) */
+.mtabs{display:none}
+.cong-bar{display:none}
+@media(max-width:1050px){
+  .cols{grid-template-columns:1fr}
+  .panel{position:static}
+  .grid{grid-template-columns:1fr 1fr}
+  .mtabs{display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;z-index:25;background:var(--bg);padding:7px 0}
+  .mtab{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:12px;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mtab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  body.show-deal #poolcol{display:none}
+  body.show-pool .panel{display:none}
+  .wrap{padding-bottom:84px}
+  .cong-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel2);
+    border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));align-items:center;gap:12px;
+    box-shadow:0 -4px 16px rgba(0,0,0,.35)}
+  .cong-bar .cb-info{display:flex;flex-direction:column;flex:1;min-width:0}
+  .cong-bar .cb-l{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut2)}
+  .cong-bar .cb-v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cong-bar.fav .cb-v{color:var(--green)} .cong-bar.sfav .cb-v{color:var(--red)}
+  .cong-bar .cb-btn{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-weight:700;font-size:14.5px;flex:0 0 auto}
+  .card{padding:12px 14px}
+  .card .desc{font-size:15px}
+  .search{font-size:16px;padding:11px 13px}
+  select.sel{font-size:15px;padding:11px}
+  .pill{padding:9px 15px;font-size:13.5px}
+  .dtab{padding:9px 12px;font-size:14px}
+  .row,.rowtop .rd,.rowbot .vinp{font-size:14px}
+  .actions button{padding:11px 14px;font-size:13.5px}
+}
+@media(max-width:560px){ .grid{grid-template-columns:1fr} .kpi .v{font-size:17px} }
+
+/* layout */
+.cols{display:grid;grid-template-columns:1fr 440px;gap:16px;align-items:start}
+@media(max-width:1050px){.cols{grid-template-columns:1fr}}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.search{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);
+  color:var(--txt);border-radius:9px;padding:9px 12px;font-size:14px}
+.search:focus{outline:none;border-color:var(--acc2)}
+select.sel{background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  border-radius:9px;padding:9px 10px;font-size:13px}
+.catpills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:var(--panel);border:1px solid var(--line);color:var(--mut);
+  padding:7px 13px;border-radius:20px;font-size:12.5px;font-weight:600}
+.pill.on{color:#fff;background:var(--acc);border-color:var(--acc)}
+.pill .n{opacity:.6;font-weight:500;margin-left:4px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);
+  border-radius:10px;padding:10px 12px;position:relative;transition:.12s;user-select:none}
+.card:hover{border-color:var(--acc2);transform:translateY(-1px)}
+.card.assigned{opacity:.55}
+.card.assigned:hover{opacity:.8}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .brand{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mut2)}
+.card .desc{font-weight:650;font-size:14px;margin:2px 0 4px;line-height:1.25}
+.card .meta{font-size:11.5px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+.card .val{font-size:15px;font-weight:700;color:var(--txt);white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .catdot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:3px}
+.card .assignchip{display:none;margin-top:7px;font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:12px;color:#fff;align-items:center;gap:5px}
+.card.assigned .assignchip{display:inline-flex}
+.card .add{position:absolute;right:9px;bottom:9px;font-size:11px;color:var(--mut2);opacity:0;transition:.12s}
+.card:hover .add{opacity:1}
+.card .photo{position:relative;margin:-10px -12px 9px;height:120px;background:var(--panel2);
+  border-top-left-radius:9px;border-top-right-radius:9px;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;cursor:pointer}
+.card .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.card .photo .ph{color:var(--mut2);font-size:11.5px;font-weight:600;display:flex;
+  flex-direction:column;align-items:center;gap:5px;transition:.12s}
+.card .photo:hover .ph{color:var(--acc)}
+.card .photo .ph svg{width:24px;height:24px}
+.card .photo .rmph{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;
+  border:none;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;display:none;cursor:pointer}
+.card .photo:hover .rmph{display:block}
+.rowthumb{width:38px;height:28px;object-fit:cover;border-radius:5px;flex:0 0 auto;margin-right:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;
+  padding:2px 7px;border-radius:11px;background:var(--chip);color:var(--mut);
+  border:1px solid var(--line);white-space:nowrap;line-height:1.5}
+.chip.gg0{background:rgba(47,181,115,.15);color:#6fd39b;border-color:rgba(47,181,115,.3)}
+.chip.gg1{background:rgba(212,175,55,.15);color:#e3c45a;border-color:rgba(212,175,55,.3)}
+.chip.gg2{background:rgba(224,138,60,.15);color:#f0a35c;border-color:rgba(224,138,60,.3)}
+.chip.gg3{background:rgba(226,87,76,.18);color:#f08077;border-color:rgba(226,87,76,.35)}
+.chip.edit{cursor:pointer;border-style:dashed;color:var(--mut2)}
+.chip.edit.filled{border-style:solid;color:var(--txt);background:var(--panel2)}
+.chip.edit:hover{border-color:var(--acc2);color:var(--acc)}
+.chipin{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:11px;background:var(--bg);
+  border:1px solid var(--acc2);color:var(--txt);width:78px}
+.chipin:focus{outline:none}
+.toolbtn{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:9px;
+  padding:9px 12px;font-size:13px;font-weight:600}
+.toolbtn:hover{border-color:var(--acc2)}
+.menubtn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;
+  padding:11px 14px;font-weight:600;text-align:left;font-size:14px;width:100%}
+.menubtn:hover{border-color:var(--acc2)}
+.empty{color:var(--mut2);text-align:center;padding:40px;grid-column:1/-1}
+
+/* right panel */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  position:sticky;top:12px;overflow:hidden}
+.p-head{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.p-head .t{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.dealers{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dtab{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--txt);max-width:100%}
+.dtab .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.dtab.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.dtab .cnt{font-size:11px;color:var(--mut2)}
+.dtab.drop{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.addd{background:var(--panel2);border:1px dashed var(--line);color:var(--acc);
+  border-radius:8px;padding:6px 11px;font-size:13px;font-weight:700}
+
+.deal{padding:12px 14px 16px}
+.dname{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.dname .dot{width:14px;height:14px;border-radius:50%}
+.dname input{background:transparent;border:none;border-bottom:1px solid transparent;
+  color:var(--txt);font-size:17px;font-weight:700;padding:2px 2px;flex:1;min-width:0}
+.dname input:focus{outline:none;border-bottom-color:var(--acc2)}
+
+.side{margin-bottom:14px}
+.side .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.side .sh .lbl{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.side.cedo .lbl{color:var(--blue)}
+.side.prendo .lbl{color:var(--moto)}
+.side .sh .tot{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:7px;
+  padding:7px 9px;margin-bottom:5px;font-size:13px}
+.row .rn{min-width:0}
+.row .rd{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rm{font-size:10.5px;color:var(--mut2)}
+.row .rv{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .rvedit{cursor:pointer;border-bottom:1px dashed var(--mut2)}
+.row .rvedit:hover{border-bottom-color:var(--acc)}
+.row .rvedit.ovr{color:var(--acc)}
+.row .orig,.rowtop .orig{color:var(--mut2);text-decoration:line-through}
+.row2{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;margin-bottom:6px}
+.rowtop{display:flex;align-items:center;gap:8px}
+.rowtop .rn{min-width:0;flex:1}
+.rowtop .rd{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.rowtop .rm{font-size:10.5px;color:var(--mut2)}
+.rowtop .rv{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.rowtop .rvedit{cursor:pointer;border-bottom:1px dashed var(--mut2)}
+.rowtop .rvedit.ovr{color:var(--acc)}
+.rowtop .x{color:var(--mut2);font-size:16px;line-height:1;background:none;border:none;padding:0 2px}
+.rowtop .x:hover{color:var(--red)}
+.cedphoto{width:46px;height:34px;border-radius:5px;flex:0 0 auto;background:var(--bg);border:1px dashed var(--line);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden}
+.cedphoto img{width:100%;height:100%;object-fit:cover}
+.cedphoto .pplus{font-size:9px;color:var(--mut2);font-weight:600}
+.cedphoto:hover{border-color:var(--acc)}
+.cedphoto .rmph2{position:absolute;top:1px;right:2px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;
+  width:15px;height:15px;font-size:11px;line-height:15px;text-align:center;display:none}
+.cedphoto:hover .rmph2{display:block}
+.rowbot{display:flex;align-items:center;gap:7px;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+.rowbot .vlab{font-size:11px;color:var(--moto);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.rowbot .vmode{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--panel);
+  color:var(--acc);font-weight:800;font-size:14px;flex:0 0 auto}
+.rowbot .vmode:hover{border-color:var(--acc)}
+.rowbot .vinp{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  border-radius:6px;padding:6px 8px;font-size:13px}
+.rowbot .vinp:focus{outline:none;border-color:var(--acc2)}
+.rowbot .vres{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;color:var(--acc);white-space:nowrap}
+.row .x{color:var(--mut2);font-size:16px;line-height:1;padding:0 2px;background:none;border:none}
+.row .x:hover{color:var(--red)}
+.side .none{font-size:12px;color:var(--mut2);padding:6px 2px;font-style:italic}
+
+.addform{display:flex;gap:5px;margin-top:6px}
+.addform input{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  border-radius:7px;padding:7px 8px;font-size:13px;min-width:0}
+.addform .d{flex:1}
+.addform .v{width:92px}
+.addform button{background:var(--moto);border:none;color:#1a1200;font-weight:700;
+  border-radius:7px;padding:0 11px;font-size:17px}
+
+.cong{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:11px 13px;margin-top:4px}
+.cong .r{display:flex;justify-content:space-between;font-size:13px;margin:3px 0;color:var(--mut)}
+.cong .r b{color:var(--txt);font-variant-numeric:tabular-nums}
+.cong .big{display:flex;justify-content:space-between;align-items:center;
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.cong .big .cl{font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.cong .big .cv{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.cong.fav .cv,.cong.fav .cl{color:var(--green)}
+.cong.sfav .cv,.cong.sfav .cl{color:var(--red)}
+.cong.pari .cv,.cong.pari .cl{color:var(--mut)}
+
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.actions button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:600}
+.actions button:hover{border-color:var(--acc2)}
+.actions .danger:hover{border-color:var(--red);color:var(--red)}
+.actions .primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+
+.nodealer{padding:30px 16px;text-align:center;color:var(--mut2)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:var(--acc);color:#fff;font-weight:700;padding:11px 18px;border-radius:10px;
+  box-shadow:var(--sh);opacity:0;pointer-events:none;transition:.2s;z-index:50;font-size:13.5px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;
+  justify-content:center;z-index:60;padding:16px}
+.modal.show{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:18px}
+.modal h3{margin:0 0 10px;font-size:16px}
+.modal textarea{width:100%;height:220px;background:var(--bg);border:1px solid var(--line);
+  color:var(--txt);border-radius:8px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.modal .mrow{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+.modal .mrow button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  border-radius:8px;padding:8px 14px;font-weight:600}
+.modal .mrow .primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hint{font-size:11.5px;color:var(--mut2);margin:2px 0 0}
+.draghint{font-size:11px;color:var(--mut2);margin-top:4px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="show-pool">
+<div class="wrap">
+  <header class="app">
+    <img class="applogo" src="data:image/png;base64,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" alt="Autosalmaso">
+    <div>
+      <h1>Magazzino interattivo</h1>
+      <p>Gestione magazzino · Autosalmaso · stock al <span id="stockdate">30/09/2026</span> · <span id="hsub"></span> <span id="pricemode" class="pbadge"></span></p>
+    </div>
+  </header>
+  <header>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kDealers">0</div><div class="l">Commercianti</div></div>
+      <div class="kpi"><div class="v" id="kVeic">0</div><div class="l">Veicoli in trattativa</div></div>
+      <div class="kpi"><div class="v" id="kVal">0 €</div><div class="l">Valore impegnato</div></div>
+    </div>
+  </header>
+
+  <div class="mtabs" id="mtabs">
+    <button class="mtab on" data-m="pool">Veicoli</button>
+    <button class="mtab" data-m="deal">Trattativa</button>
+  </div>
+
+  <div class="cols">
+    <!-- LEFT: pool -->
+    <div id="poolcol">
+      <div class="toolbar">
+        <input class="search" id="search" placeholder="Cerca marca, modello o targa…">
+        <select class="sel" id="brand"></select>
+        <select class="sel" id="sort">
+          <option value="desc">Nome A→Z</option>
+          <option value="brand">Marca</option>
+          <option value="giacdesc">Anzianità — più vecchie</option>
+          <option value="giacasc">Anzianità — più recenti</option>
+          <option value="valdesc">Valore ↓</option>
+          <option value="valasc">Valore ↑</option>
+          <option value="annonew">Anno — più nuove</option>
+          <option value="annoold">Anno — più vecchie</option>
+        </select>
+        <button class="toolbtn" id="stockBtn">Carica magazzino</button>
+        <button class="toolbtn" id="dataBtn">Foto / Backup</button>
+      </div>
+      <div class="catpills" id="cats"></div>
+      <div class="draghint">Tocca un veicolo per aggiungerlo al commerciante attivo · trascinalo su un commerciante per assegnarlo direttamente</div>
+      <div class="grid" id="grid" style="margin-top:12px"></div>
+    </div>
+
+    <!-- RIGHT: dealers / deal -->
+    <div class="panel">
+      <div class="p-head">
+        <div class="t">Commercianti</div>
+        <div class="dealers" id="dealers"></div>
+      </div>
+      <div id="dealbody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="cong-bar" id="congbar">
+  <div class="cb-info"><span class="cb-l">Conguaglio</span><span class="cb-v" id="cbVal">0 €</span></div>
+  <button class="cb-btn" id="cbBtn">Trattativa →</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <textarea id="modalTa" style="display:none"></textarea>
+    <p class="hint" id="modalHint"></p>
+    <div class="mrow" id="modalBtns"></div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_STOCK = [{"id": 0, "desc": "ALFA ROMEO SPIDER DUETTO", "brand": "ALFA", "targa": "PD707750", "anno": 2022, "valore": 27000, "iva": "NO", "cat": "vendita", "carico": "2022-03-01"}, {"id": 1, "desc": "ALFA ROMEO STELVIO", "brand": "ALFA", "targa": "FT154CH", "anno": 2024, "valore": 23000, "iva": "SI", "cat": "vendita", "carico": "2024-12-01"}, {"id": 2, "desc": "AUDI A1 SB", "brand": "AUDI", "targa": "GR412WL", "anno": 2026, "valore": 15150, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 3, "desc": "AUDI A6 ALLROAD QUATTRO", "brand": "AUDI", "targa": "GC438BK", "anno": 2024, "valore": 35000, "iva": "SI", "cat": "vendita", "carico": "2024-12-01"}, {"id": 4, "desc": "AUDI A6 ALLROAD QUATTRO", "brand": "AUDI", "targa": "GF607HB", "anno": 2026, "valore": 18500, "iva": "SI", "cat": "vendita", "carico": "2026-05-01"}, {"id": 5, "desc": "AUDI S6 AVANT", "brand": "AUDI", "targa": "FY950WV", "anno": 2025, "valore": 60000, "iva": "NO", "cat": "vendita", "carico": "2025-01-01"}, {"id": 6, "desc": "AUDI Q3", "brand": "AUDI", "targa": "GN905XM", "anno": 2026, "valore": 29000, "iva": "SI", "cat": "vendita", "carico": "2026-07-01"}, {"id": 7, "desc": "AUDI Q3", "brand": "AUDI", "targa": "GJ204LN", "anno": 2026, "valore": 25150, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 8, "desc": "AUDI Q3 ADVANCE", "brand": "AUDI", "targa": "GJ814TT", "anno": 2025, "valore": 32000, "iva": "SI", "cat": "vendita", "carico": "2025-09-01"}, {"id": 9, "desc": "AUDI SQ8", "brand": "AUDI", "targa": "GA937PG", "anno": 2025, "valore": 70000, "iva": "NO", "cat": "vendita", "carico": "2025-08-01"}, {"id": 10, "desc": "AUDI Q5", "brand": "AUDI", "targa": "GM534KT", "anno": 2025, "valore": 46000, "iva": "NO", "cat": "vendita", "carico": "2025-10-01"}, {"id": 11, "desc": "AUDI Q5", "brand": "AUDI", "targa": "12026", "anno": 2026, "valore": 80276, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 12, "desc": "AUDI Q7", "brand": "AUDI", "targa": "921", "anno": 2026, "valore": 65758, "iva": "SI", "cat": "vendita", "carico": "2026-09-01"}, {"id": 13, "desc": "AUDI SQ5", "brand": "AUDI", "targa": "GN453YJ", "anno": 2026, "valore": 47500, "iva": "NO", "cat": "vendita", "carico": "2026-03-01"}, {"id": 14, "desc": "AUDI A6", "brand": "AUDI", "targa": "*167*", "anno": 2026, "valore": 75000, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 15, "desc": "AUDI Q8", "brand": "AUDI", "targa": "GD620ZP", "anno": 2025, "valore": 48500, "iva": "SI", "cat": "vendita", "carico": "2025-12-01"}, {"id": 16, "desc": "AUDI A3 SB", "brand": "AUDI", "targa": "GA391RW", "anno": 202, "valore": 19150, "iva": "NO", "cat": "vendita", "carico": null}, {"id": 17, "desc": "AUDI A3 SB", "brand": "AUDI", "targa": "GH783FV", "anno": 2026, "valore": 22150, "iva": "NO", "cat": "vendita", "carico": "2026-05-01"}, {"id": 18, "desc": "AUDI Q8", "brand": "AUDI", "targa": "GX718DJ", "anno": 2026, "valore": 70150, "iva": "SI", "cat": "vendita", "carico": "2026-09-01"}, {"id": 19, "desc": "AUDI A6 AVANT", "brand": "AUDI", "targa": "FP964LA", "anno": 2026, "valore": 18500, "iva": "NO", "cat": "vendita", "carico": "2026-06-01"}, {"id": 20, "desc": "audi a4", "brand": "AUDI", "targa": "gm881zs", "anno": 2026, "valore": 21793, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 21, "desc": "audi a4", "brand": "AUDI", "targa": "GH017LM", "anno": 2026, "valore": 24000, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 22, "desc": "BMW X1", "brand": "BMW", "targa": "563", "anno": 2026, "valore": 34892, "iva": "SI", "cat": "vendita", "carico": "2026-09-01"}, {"id": 23, "desc": "BMW 118I", "brand": "BMW", "targa": "HG477AJ", "anno": 2026, "valore": 25620, "iva": "SI", "cat": "vendita", "carico": "2026-07-01"}, {"id": 24, "desc": "BUNKERVAN FIAT MEMPH", "brand": "BUNKERVAN", "targa": "GY980XH", "anno": 2025, "valore": 87000, "iva": "SI", "cat": "vendita", "carico": "2025-12-01"}, {"id": 25, "desc": "DS 7", "brand": "DS", "targa": "GN252AV", "anno": 2026, "valore": 24500, "iva": "NO", "cat": "vendita", "carico": "2026-05-01"}, {"id": 26, "desc": "FIAT 500", "brand": "FIAT", "targa": "GN837NP", "anno": 2025, "valore": 16500, "iva": "SI", "cat": "vendita", "carico": "2025-09-01"}, {"id": 27, "desc": "FIAT 500", "brand": "FIAT", "targa": "*383*", "anno": 2026, "valore": 14500, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 28, "desc": "FORD FIESTA", "brand": "FORD", "targa": "CF957SP", "anno": 2024, "valore": 2000, "iva": "NO", "cat": "vendita", "carico": "2024-01-01"}, {"id": 29, "desc": "FORD FOCUS", "brand": "FORD", "targa": "GM471ZH", "anno": 2026, "valore": 17000, "iva": "SI", "cat": "vendita", "carico": "2026-02-01"}, {"id": 30, "desc": "FORD PUMA", "brand": "FORD", "targa": "GZ977JM", "anno": 2026, "valore": 17500, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 31, "desc": "LANCIA Y", "brand": "LANCIA", "targa": "EZ431SL", "anno": 2026, "valore": 3500, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 32, "desc": "PORSCHE CAYENNE", "brand": "PORSCHE", "targa": "GT888NH", "anno": 2024, "valore": 75000, "iva": "NO", "cat": "vendita", "carico": "2024-07-01"}, {"id": 33, "desc": "PORSCHE T COUPE", "brand": "PORSCHE", "targa": "PD954858", "anno": 2016, "valore": 50000, "iva": "NO", "cat": "vendita", "carico": "2016-06-01"}, {"id": 34, "desc": "PORSCHE PANAMERA 4EHYB", "brand": "PORSCHE", "targa": "FW409RT", "anno": 2025, "valore": 65000, "iva": "SI", "cat": "vendita", "carico": "2025-02-01"}, {"id": 35, "desc": "PORSCHE PANAMERA GTS", "brand": "PORSCHE", "targa": "FG821WD", "anno": 2026, "valore": 15150, "iva": "NO", "cat": "vendita", "carico": "2026-02-01"}, {"id": 36, "desc": "PORSCHE 911 CARRERA", "brand": "PORSCHE", "targa": "CH007EF", "anno": 2025, "valore": 38000, "iva": "NO", "cat": "vendita", "carico": "2025-07-01"}, {"id": 37, "desc": "PANAMERA 4 E-HYBRID", "brand": "PANAMERA", "targa": "GC161GK", "anno": 2025, "valore": 75000, "iva": "SI", "cat": "vendita", "carico": "2025-10-01"}, {"id": 38, "desc": "PORSCHE 911 GT3 RS", "brand": "PORSCHE", "targa": "*299*", "anno": 2025, "valore": 310000, "iva": "SI", "cat": "vendita", "carico": "2025-10-01"}, {"id": 39, "desc": "PORSCHE MACAN", "brand": "PORSCHE", "targa": "GN907XM", "anno": 2026, "valore": 70000, "iva": "SI", "cat": "vendita", "carico": "2026-05-01"}, {"id": 40, "desc": "PORSCHE CAYENNE E-HYBRD", "brand": "PORSCHE", "targa": "DM804RT", "anno": 2026, "valore": 2500, "iva": "NO", "cat": "vendita", "carico": "2026-02-01"}, {"id": 41, "desc": "PORSCHE 911 CARRERA 4S CABRIO", "brand": "PORSCHE", "targa": "*309*", "anno": 2026, "valore": 59000, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 42, "desc": "PORSCHE MACAN", "brand": "PORSCHE", "targa": "*744*", "anno": 2026, "valore": 55000, "iva": "NO", "cat": "vendita", "carico": "2026-06-01"}, {"id": 43, "desc": "PORCHE MACAN S", "brand": "PORSCHE", "targa": "GB985BL", "anno": 2026, "valore": 45000, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 44, "desc": "PORSCHE 911 TARGA 4", "brand": "PORSCHE", "targa": "HA399SH", "anno": 2026, "valore": 140000, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 45, "desc": "PORSCHE CAYENNE E-HYBRD", "brand": "PORSCHE", "targa": "HB447TE", "anno": 2029, "valore": 109314, "iva": "NO", "cat": "vendita", "carico": null}, {"id": 46, "desc": "PORSCHE CAYENNE", "brand": "PORSCHE", "targa": "HF585GS", "anno": 2026, "valore": 62098, "iva": "SI", "cat": "vendita", "carico": "2026-08-01"}, {"id": 47, "desc": "PORSCHE MACAN", "brand": "PORSCHE", "targa": "GN115ZT", "anno": 2026, "valore": 65150, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 48, "desc": "MASERATI QUATTROPORTE", "brand": "MASERATI", "targa": "CN544NJ", "anno": 2023, "valore": 25000, "iva": "NO", "cat": "vendita", "carico": "2023-07-01"}, {"id": 49, "desc": "MAZDA MX-30", "brand": "MAZDA", "targa": "GC161ZM", "anno": 2022, "valore": 27180, "iva": "NO", "cat": "vendita", "carico": "2022-02-01"}, {"id": 50, "desc": "MINI COOPER", "brand": "MINI", "targa": "*271*", "anno": 2026, "valore": 20740, "iva": "SI", "cat": "vendita", "carico": "2026-03-01"}, {"id": 51, "desc": "MINI COOPER", "brand": "MINI", "targa": "*700*", "anno": 2026, "valore": 19447, "iva": "SI", "cat": "vendita", "carico": "2026-02-01"}, {"id": 52, "desc": "MINI COOPER", "brand": "MINI", "targa": "EJ984DE", "anno": 2026, "valore": 4000, "iva": "NO", "cat": "vendita", "carico": "2026-03-01"}, {"id": 53, "desc": "MERCEDES B180", "brand": "MERCEDES", "targa": "FS921VL", "anno": 2025, "valore": 14500, "iva": "SI", "cat": "vendita", "carico": "2025-11-01"}, {"id": 54, "desc": "VW PASSAT", "brand": "VW", "targa": "FD219WZ", "anno": 2024, "valore": 19650, "iva": "NO", "cat": "vendita", "carico": "2024-11-01"}, {"id": 55, "desc": "VW T-CROSS", "brand": "VW", "targa": "*321*", "anno": 206, "valore": 20862, "iva": "SI", "cat": "vendita", "carico": null}, {"id": 56, "desc": "VW TUAREG", "brand": "VW", "targa": "2026-05-01 00:00:00", "anno": 2026, "valore": 38500, "iva": "SI", "cat": "vendita", "carico": "2026-05-01"}, {"id": 57, "desc": "VW TIGUAN", "brand": "VW", "targa": "GS645FD", "anno": 2026, "valore": 24500, "iva": "SI", "cat": "vendita", "carico": "2026-06-01"}, {"id": 58, "desc": "PEUGEOT 2008", "brand": "PEUGEOT", "targa": "GZ969JZ", "anno": 2026, "valore": 21500, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 59, "desc": "JAGUAR F-PACE", "brand": "JAGUAR", "targa": "FG351HH", "anno": 2024, "valore": 30000, "iva": "NO", "cat": "vendita", "carico": "2024-04-01"}, {"id": 60, "desc": "RANGE ROVER EVOQUE", "brand": "RANGE", "targa": "EV429KB", "anno": 2023, "valore": 17410, "iva": "NO", "cat": "vendita", "carico": "2023-03-01"}, {"id": 61, "desc": "RANGE ROVER SPORT", "brand": "RANGE", "targa": "FG255RA", "anno": 2024, "valore": 49686, "iva": "NO", "cat": "vendita", "carico": "2024-04-01"}, {"id": 62, "desc": "RENAULT CLIO", "brand": "RENAULT", "targa": "GD209DW", "anno": 2026, "valore": 12050, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 63, "desc": "JEEP COMPASS", "brand": "JEEP", "targa": "FS085KC", "anno": 2026, "valore": 12000, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 64, "desc": "JEEP WRANGLER", "brand": "JEEP", "targa": "GB100NJ", "anno": 2026, "valore": 35150, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 65, "desc": "SKODA KAROQ", "brand": "SKODA", "targa": "GS511KB", "anno": 2026, "valore": 20500, "iva": "SI", "cat": "vendita", "carico": "2026-06-01"}, {"id": 66, "desc": "VOLVO V60", "brand": "VOLVO", "targa": "FT938MS", "anno": 2023, "valore": 15318, "iva": "SI", "cat": "vendita", "carico": "2023-10-01"}, {"id": 67, "desc": "LAND ROVER DEFENDER", "brand": "LAND", "targa": "*016*", "anno": 2026, "valore": 20227, "iva": "SI", "cat": "vendita", "carico": "2026-06-01"}, {"id": 68, "desc": "CUPRA FORMENTOR", "brand": "CUPRA", "targa": "GG611PR", "anno": 2024, "valore": 28000, "iva": "", "cat": "stock", "carico": "2024-09-01"}, {"id": 69, "desc": "PORSCHE 911 VERSIONE 993 G.", "brand": "PORSCHE", "targa": "AM296CW", "anno": 2013, "valore": 140000, "iva": "", "cat": "stock", "carico": "2013-04-01"}, {"id": 70, "desc": "PORSCHE 911 CARRERA 993 NERO", "brand": "PORSCHE", "targa": "BX084PY", "anno": 2022, "valore": 130000, "iva": "", "cat": "stock", "carico": "2022-02-01"}, {"id": 71, "desc": "PORSCHE MACAN S DIESEL", "brand": "PORSCHE", "targa": "FC435JW", "anno": 2019, "valore": 45400, "iva": "", "cat": "stock", "carico": "2019-07-01"}, {"id": 72, "desc": "PORSCHE 911 TURBO  993     SRL", "brand": "PORSCHE", "targa": "DM993DF", "anno": 2007, "valore": 250000, "iva": "", "cat": "stock", "carico": "2007-11-01"}, {"id": 73, "desc": "KIA SPORTAGE", "brand": "KIA", "targa": "FP859WM", "anno": 2022, "valore": 18253, "iva": "", "cat": "stock", "carico": "2022-11-01"}, {"id": 74, "desc": "FORD TOURNEO", "brand": "FORD", "targa": "FE830LC", "anno": 2023, "valore": 12500, "iva": "", "cat": "stock", "carico": "2023-06-01"}, {"id": 75, "desc": "SUBARU IMPREZA", "brand": "SUBARU", "targa": "*721*", "anno": 2023, "valore": 25000, "iva": "", "cat": "stock", "carico": "2023-10-01"}, {"id": 76, "desc": "AUDI Q3", "brand": "AUDI", "targa": "EX886YE", "anno": 2022, "valore": 18000, "iva": "", "cat": "stock", "carico": "2022-05-01"}, {"id": 77, "desc": "VW GOLF", "brand": "VW", "targa": "GH609PZ", "anno": 2021, "valore": 31413, "iva": "", "cat": "stock", "carico": "2021-04-01"}, {"id": 78, "desc": "GOMMONE (natante)", "brand": "GOMMONE", "targa": "", "anno": null, "valore": 160000, "iva": "", "cat": "stock", "carico": null}, {"id": 79, "desc": "INDIAN SUPER CHIEF LIMITED", "brand": "INDIAN", "targa": "R4028177", "anno": 2024, "valore": 25400, "iva": "", "cat": "moto", "carico": "2024-11-01"}, {"id": 80, "desc": "INDIAN CHIEF", "brand": "INDIAN", "targa": "*434*", "anno": 2025, "valore": 18400, "iva": "", "cat": "moto", "carico": "2025-05-01"}, {"id": 81, "desc": "INDIAN CHIEF", "brand": "INDIAN", "targa": "2790", "anno": 2026, "valore": 26000, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 82, "desc": "INDIAN SPORTCHIEF", "brand": "INDIAN", "targa": "*109*", "anno": 2025, "valore": 22000, "iva": "", "cat": "moto", "carico": "2025-03-01"}, {"id": 83, "desc": "INDIAN CRF", "brand": "INDIAN", "targa": "*191*", "anno": 2025, "valore": 10692, "iva": "", "cat": "moto", "carico": "2025-02-01"}, {"id": 84, "desc": "INDIAN SCOUT SIXTY", "brand": "INDIAN", "targa": "6505", "anno": 2026, "valore": 10400, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 85, "desc": "INDIAN SCOUT", "brand": "INDIAN", "targa": "731", "anno": 2026, "valore": 13000, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 86, "desc": "INDIAN SCOUT 101", "brand": "INDIAN", "targa": "8340", "anno": 2026, "valore": 15750, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 87, "desc": "INDIAN SCOUT 101", "brand": "INDIAN", "targa": "8346", "anno": 2026, "valore": 15750, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 88, "desc": "HARLEY DAVIDSON SOFTAIL STD", "brand": "HARLEY", "targa": "CY56363", "anno": 2025, "valore": 14000, "iva": "", "cat": "moto", "carico": "2025-09-01"}, {"id": 89, "desc": "MICROLINO", "brand": "MICROLINO", "targa": "*366*", "anno": 2025, "valore": 18510, "iva": "", "cat": "moto", "carico": "2025-07-01"}, {"id": 90, "desc": "MICROLINO", "brand": "MICROLINO", "targa": "4838", "anno": 2026, "valore": 17746, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 91, "desc": "PIAGGIO APE 50 CROSS", "brand": "PIAGGIO", "targa": "*885*", "anno": 2024, "valore": 9300, "iva": "", "cat": "moto", "carico": "2024-12-01"}, {"id": 92, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "2075", "anno": 2026, "valore": 9511, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 93, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "2563", "anno": 2026, "valore": 11353, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 94, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "2440", "anno": 2026, "valore": 11353, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 95, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "7490", "anno": 2026, "valore": 10397, "iva": "", "cat": "moto", "carico": "2026-07-21"}, {"id": 96, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "3980", "anno": 2026, "valore": 10397, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 97, "desc": "APRILIA RS 457", "brand": "APRILIA", "targa": "1151", "anno": 2026, "valore": 7366, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 98, "desc": "APRILIA RS 457", "brand": "APRILIA", "targa": "715", "anno": 2026, "valore": 7366, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 99, "desc": "APRILIA RX125", "brand": "APRILIA", "targa": "1964", "anno": 2026, "valore": 4926, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 100, "desc": "APRILIA SX", "brand": "APRILIA", "targa": "4335", "anno": 2026, "valore": 5013, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 101, "desc": "APRILIA SX", "brand": "APRILIA", "targa": "5005", "anno": 2026, "valore": 4056, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 102, "desc": "APRILIA RS 660 FATORY", "brand": "APRILIA", "targa": "1194", "anno": 2026, "valore": 12260, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 103, "desc": "APRILIA SX T660", "brand": "APRILIA", "targa": "2154", "anno": 2026, "valore": 11700, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 104, "desc": "APRILIA SX T660", "brand": "APRILIA", "targa": "1885", "anno": 2026, "valore": 11700, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 105, "desc": "APRILIA SX T660", "brand": "APRILIA", "targa": "1712", "anno": null, "valore": 10822, "iva": "", "cat": "moto", "carico": null}, {"id": 106, "desc": "APRILIA TUAREG", "brand": "APRILIA", "targa": "2137", "anno": 2026, "valore": 12260, "iva": "", "cat": "moto", "carico": "2026-06-30"}, {"id": 107, "desc": "APRILIA TUAREG TUONO", "brand": "APRILIA", "targa": "4125", "anno": 2026, "valore": 5466, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 108, "desc": "APRILIA TUAREG TUONO", "brand": "APRILIA", "targa": "2838", "anno": 2026, "valore": 5889, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 109, "desc": "APRILIA TUAREG TUONO", "brand": "APRILIA", "targa": "1200", "anno": 2026, "valore": 5707, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 110, "desc": "APRILIA TUAREG TUONO 660", "brand": "APRILIA", "targa": "1108", "anno": 2026, "valore": 12394, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 111, "desc": "APRILIA STELVIO", "brand": "APRILIA", "targa": "3662", "anno": 2026, "valore": 14008, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 112, "desc": "APRILIA STELVIO PFF", "brand": "APRILIA", "targa": "3257", "anno": 2026, "valore": 15177, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 113, "desc": "APRILIA STELVIO PFF", "brand": "APRILIA", "targa": "3286", "anno": 2026, "valore": 15177, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 114, "desc": "APRILIA STELVIO V100 MANDELLO", "brand": "APRILIA", "targa": "393", "anno": 2026, "valore": 14746, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 115, "desc": "APRILIA STELVIO V100 MANDELLO S", "brand": "APRILIA", "targa": "552", "anno": 2026, "valore": 17607, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 116, "desc": "APRILIA STELVIO V7", "brand": "APRILIA", "targa": "974", "anno": 2026, "valore": 8533, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 117, "desc": "APRILIA STELVIO V7", "brand": "APRILIA", "targa": "1079", "anno": 2026, "valore": 8576, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 118, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "1672", "anno": 2026, "valore": 7309, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 119, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "1915", "anno": 2026, "valore": 8100, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 120, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "2376", "anno": 2026, "valore": 9100, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 121, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "2567", "anno": 2026, "valore": 8143, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 122, "desc": "APRILIA STELVIO V7 SPORT", "brand": "APRILIA", "targa": "2362", "anno": 2026, "valore": 10660, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 123, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "3573", "anno": 2026, "valore": 12827, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 124, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "3549", "anno": 2026, "valore": 11828, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 125, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "3602", "anno": 2026, "valore": 12827, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 126, "desc": "APRILIA V85", "brand": "APRILIA", "targa": "199", "anno": 2026, "valore": 11960, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 127, "desc": "APRILIA V86", "brand": "APRILIA", "targa": "445", "anno": 2026, "valore": 11177, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 128, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "1733", "anno": 2026, "valore": 10760, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 129, "desc": "DUCATI PANIGALE", "brand": "DUCATI", "targa": "FB09991", "anno": 2026, "valore": 20000, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 130, "desc": "APRILIA RS", "brand": "APRILIA", "targa": "6502", "anno": 2026, "valore": 6669, "iva": "", "cat": "moto", "carico": "2026-09-24"}, {"id": 131, "desc": "APRILIA RSV4", "brand": "APRILIA", "targa": "116", "anno": 2026, "valore": 23542, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 132, "desc": "APRILIA TUONO 457", "brand": "APRILIA", "targa": "46204", "anno": 2026, "valore": 5889, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 133, "desc": "APRILIA TUONO V4", "brand": "APRILIA", "targa": "168", "anno": 2026, "valore": 18384, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 134, "desc": "APRILIA TUONO V4 100", "brand": "APRILIA", "targa": "537", "anno": 2026, "valore": 12902, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 135, "desc": "APRILIA STELVIO", "brand": "APRILIA", "targa": "DR25519", "anno": 2026, "valore": 2000, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 136, "desc": "SUZUKY V STORM", "brand": "SUZUKI", "targa": "EC60998", "anno": 2026, "valore": 3200, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 137, "desc": "APRILIA DORSODURO", "brand": "APRILIA", "targa": "EK85047", "anno": 2026, "valore": 4000, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 138, "desc": "K1600B", "brand": "K1600B", "targa": "FF86297", "anno": 2026, "valore": 23000, "iva": "", "cat": "moto", "carico": "2026-08-01"}];
+let STOCK = [];
+let STOCK_INFO = {date:"30/09/2026", source:"File magazzino 30/09/2026"};
+const CATS = [
+  {k:"vendita", label:"In vendita", color:"var(--vendita)"},
+  {k:"stock",   label:"Non in vendita", color:"var(--stock)"},
+  {k:"moto",    label:"Moto", color:"var(--moto)"},
+];
+const CATCOLOR = {vendita:"#4a90d9", stock:"#8a7cc9", moto:"#e08a3c"};
+const PALETTE = ["#d4af37","#2fb573","#4a90d9","#e2574c","#8a7cc9","#e08a3c","#45b8b0","#d96ba0","#7a9e3a","#c98a4b"];
+const LS_KEY = "autosalmaso_baratti_v1";
+const LS_STOCK = "autosalmaso_stock_v1";
+
+let state = { dealers:[], active:null, filter:{cat:"vendita", brand:"", q:"", sort:"desc"} };
+let PHOTOS = {};      // {vehicleId: dataURL}
+let photodb = null;   // IndexedDB handle
+let VMETA = {};       // {vehicleId:{km:Number|null, colore:String}}
+const LS_META = "autosalmaso_vmeta_v1";
+function saveMeta(){ try{ localStorage.setItem(LS_META, JSON.stringify(VMETA)); }catch(e){} }
+function loadMeta(){ try{ const r=localStorage.getItem(LS_META); if(r) VMETA=JSON.parse(r)||{}; }catch(e){} }
+function metaOf(id){ return VMETA[id]||(VMETA[id]={km:null,colore:""}); }
+function giacenza(v){ if(!v.carico) return null; const d=new Date(v.carico); if(isNaN(d.getTime())) return null;
+  return Math.max(0, Math.floor((Date.now()-d.getTime())/86400000)); }
+function ggBand(g){ if(g==null)return""; if(g<90)return"gg0"; if(g<180)return"gg1"; if(g<365)return"gg2"; return"gg3"; }
+function fmtKm(n){ return (n==null||n==="")?"":(Math.round(n).toLocaleString("it-IT")+" km"); }
+
+/* ---------- persistence ---------- */
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({dealers:state.dealers, active:state.active})); }catch(e){} }
+function load(){ try{ const r=localStorage.getItem(LS_KEY); if(r){ const d=JSON.parse(r); if(d&&d.dealers){ state.dealers=d.dealers; state.active=d.active; } } }catch(e){} }
+
+/* ---------- helpers ---------- */
+const euro = n => (Math.round(n||0)).toLocaleString("it-IT") + " €";
+const byId = id => STOCK.find(v=>v.id===id);
+function uid(){ return "d"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36); }
+function dealerOf(vid){ return state.dealers.find(d=>d.cedo.includes(vid)); }
+function activeDealer(){ return state.dealers.find(d=>d.id===state.active); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),1600); }
+
+/* ---------- dealers ---------- */
+function addDealer(name){
+  const used = state.dealers.map(d=>d.color);
+  const color = PALETTE.find(c=>!used.includes(c)) || PALETTE[state.dealers.length%PALETTE.length];
+  const d = { id:uid(), name:name||("Commerciante "+(state.dealers.length+1)), color, cedo:[], prendo:[], prezzi:{}, vendita:{} };
+  state.dealers.push(d); state.active=d.id; renderAll(); save();
+}
+function delDealer(id){
+  state.dealers = state.dealers.filter(d=>d.id!==id);
+  if(state.active===id) state.active = state.dealers.length?state.dealers[0].id:null;
+  renderAll(); save();
+}
+function assign(vid, did){
+  // remove from any dealer, then add to target
+  state.dealers.forEach(d=>{ d.cedo = d.cedo.filter(x=>x!==vid); });
+  const d = state.dealers.find(x=>x.id===did);
+  if(d){ d.cedo.push(vid); }
+  renderAll(); save();
+}
+function toggleOnActive(vid){
+  let d = activeDealer();
+  if(!d){ addDealer(); d=activeDealer(); }
+  const cur = dealerOf(vid);
+  if(cur && cur.id===d.id){ d.cedo=d.cedo.filter(x=>x!==vid); } // remove
+  else { assign(vid, d.id); return; }
+  renderAll(); save();
+}
+
+/* ---------- filtering ---------- */
+function filtered(){
+  let r = STOCK.filter(v=>v.cat===state.filter.cat);
+  if(state.filter.brand) r=r.filter(v=>v.brand===state.filter.brand);
+  if(state.filter.q){ const q=state.filter.q.toLowerCase();
+    r=r.filter(v=>(v.desc+" "+v.brand+" "+(v.targa||"")).toLowerCase().includes(q)); }
+  const s=state.filter.sort;
+  const gv=x=>{ const g=giacenza(x); return g==null?-1:g; };
+  r=r.slice().sort((a,b)=>{
+    if(s==="valdesc")return b.valore-a.valore;
+    if(s==="valasc")return a.valore-b.valore;
+    if(s==="giacdesc")return gv(b)-gv(a) || a.desc.localeCompare(b.desc);
+    if(s==="giacasc"){ const ga=gv(a),gb=gv(b); if(ga<0&&gb>=0)return 1; if(gb<0&&ga>=0)return -1; return ga-gb || a.desc.localeCompare(b.desc); }
+    if(s==="annonew")return (b.anno||0)-(a.anno||0) || a.desc.localeCompare(b.desc);
+    if(s==="annoold")return (a.anno||9999)-(b.anno||9999) || a.desc.localeCompare(b.desc);
+    if(s==="brand")return a.brand.localeCompare(b.brand) || a.desc.localeCompare(b.desc);
+    return a.desc.localeCompare(b.desc);
+  });
+  return r;
+}
+
+/* ---------- render ---------- */
+function renderCats(){
+  const el=document.getElementById("cats"); el.innerHTML="";
+  CATS.forEach(c=>{
+    const n=STOCK.filter(v=>v.cat===c.k).length;
+    const b=document.createElement("button");
+    b.className="pill"+(state.filter.cat===c.k?" on":"");
+    b.innerHTML=c.label+' <span class="n">'+n+'</span>';
+    b.onclick=()=>{ state.filter.cat=c.k; renderBrands(); renderGrid(); renderCats(); };
+    el.appendChild(b);
+  });
+}
+function renderBrands(){
+  const sel=document.getElementById("brand");
+  const brands=[...new Set(STOCK.filter(v=>v.cat===state.filter.cat).map(v=>v.brand))].sort();
+  if(!brands.includes(state.filter.brand)) state.filter.brand="";
+  sel.innerHTML='<option value="">Tutte le marche</option>'+brands.map(b=>'<option '+(b===state.filter.brand?"selected":"")+'>'+b+'</option>').join("");
+}
+function renderGrid(){
+  const g=document.getElementById("grid"); g.innerHTML="";
+  const list=filtered();
+  if(!list.length){ g.innerHTML='<div class="empty">Nessun veicolo trovato.</div>'; return; }
+  list.forEach(v=>{
+    const d=dealerOf(v.id);
+    const card=document.createElement("div");
+    card.className="card"+(d?" assigned":"");
+    card.style.borderLeftColor = d?d.color:CATCOLOR[v.cat];
+    card.draggable=true;
+    const gi=giacenza(v); const m=VMETA[v.id]||{};
+    const kmFilled=(m.km!=null&&m.km!==""); const colFilled=!!(m.colore&&m.colore.trim());
+    const chips='<div class="chips">'
+      +(gi!=null?'<span class="chip '+ggBand(gi)+'">'+gi.toLocaleString("it-IT")+' gg in stock</span>'
+               :'<span class="chip">giacenza n.d.</span>')
+      +'<span class="chip edit'+(kmFilled?' filled':'')+'" data-km="'+v.id+'">'+(kmFilled?fmtKm(m.km):'+ km')+'</span>'
+      +'<span class="chip edit'+(colFilled?' filled':'')+'" data-col="'+v.id+'">'+(colFilled?esc(m.colore):'+ colore')+'</span>'
+      +(PHOTOS[v.id]?'<span class="chip filled">✓ foto</span>':'')
+      +'</div>';
+    card.innerHTML=
+      '<div class="top"><div style="min-width:0">'
+      +'<div class="brand">'+v.brand+'</div>'
+      +'<div class="desc">'+v.desc+'</div>'
+      +'<div class="meta">'+(v.targa?'<span>'+v.targa+'</span>':'')+(v.anno?'<span>'+v.anno+'</span>':'')+'<span>IVA '+(v.iva||'—')+'</span></div>'
+      +'</div>'
+      +'<div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px">'
+      +'<span class="catdot" style="background:'+CATCOLOR[v.cat]+'"></span>'
+      +'<span class="val">'+euro(v.valore)+'</span></div></div>'
+      +chips
+      +(d?'<span class="assignchip" style="background:'+d.color+'">→ '+esc(d.name)+'</span>':'')
+      +(!d?'<span class="add">+ aggiungi</span>':'');
+    card.onclick=()=>toggleOnActive(v.id);
+    card.querySelectorAll("[data-km]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();editChip(v.id,"km",el);}));
+    card.querySelectorAll("[data-col]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();editChip(v.id,"colore",el);}));
+    card.addEventListener("dragstart",e=>{ e.dataTransfer.setData("text/plain", v.id); e.dataTransfer.effectAllowed="move"; });
+    g.appendChild(card);
+  });
+}
+function esc(s){ return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderDealers(){
+  const el=document.getElementById("dealers"); el.innerHTML="";
+  state.dealers.forEach(d=>{
+    const t=document.createElement("div");
+    t.className="dtab"+(d.id===state.active?" on":"");
+    t.innerHTML='<span class="dot" style="background:'+d.color+'"></span><span class="nm">'+esc(d.name)+'</span><span class="cnt">'+d.cedo.length+'</span>';
+    t.onclick=()=>{ state.active=d.id; renderAll(); save(); };
+    t.addEventListener("dragover",e=>{e.preventDefault(); t.classList.add("drop");});
+    t.addEventListener("dragleave",()=>t.classList.remove("drop"));
+    t.addEventListener("drop",e=>{ e.preventDefault(); t.classList.remove("drop");
+      const vid=e.dataTransfer.getData("text/plain"); assign(vid,d.id); toast("Assegnato a "+d.name); });
+    el.appendChild(t);
+  });
+  const add=document.createElement("button");
+  add.className="addd"; add.textContent="+ Nuovo";
+  add.onclick=()=>addDealer();
+  el.appendChild(add);
+}
+
+function renderDeal(){
+  const body=document.getElementById("dealbody");
+  const d=activeDealer();
+  if(!d){ body.innerHTML='<div class="nodealer">Nessun commerciante.<br>Crea il primo con <b>+ Nuovo</b>, poi tocca i veicoli da cedere.</div>'; return; }
+  d.prezzi=d.prezzi||{};
+  const cedoV=d.cedo.map(byId).filter(Boolean);
+  const totC=cedoV.reduce((s,v)=>s+priceOf(d,v),0);
+  const totP=d.prendo.reduce((s,p)=>s+(+p.val||0),0);
+  const diff=totC-totP;
+  let congClass="pari", congLbl="In pari", congVal=euro(0);
+  if(diff>0){ congClass="fav"; congLbl="Conguaglio a nostro favore"; congVal=euro(diff); }
+  else if(diff<0){ congClass="sfav"; congLbl="Conguaglio a suo favore"; congVal=euro(-diff); }
+
+  let h='<div class="deal">';
+  h+='<div class="dname"><span class="dot" style="background:'+d.color+'"></span>'
+    +'<input id="dn" value="'+esc(d.name)+'"></div>';
+
+  // CEDO
+  h+='<div class="side cedo"><div class="sh"><span class="lbl">Cediamo (dal ns. magazzino)</span><span class="tot">'+euro(totC)+'</span></div>';
+  if(!cedoV.length) h+='<div class="none">Tocca i veicoli a sinistra per aggiungerli qui.</div>';
+  d.vendita=d.vendita||{};
+  cedoV.forEach(v=>{
+    const vg=giacenza(v); const vm=VMETA[v.id]||{};
+    const rmeta=[v.targa||'', (vg!=null?vg.toLocaleString("it-IT")+' gg':''), ((vm.km!=null&&vm.km!=='')?fmtKm(vm.km):''), (vm.colore||'')].filter(Boolean).join(' · ');
+    const pr=priceOf(d,v); const ovr=(d.prezzi[v.id]!=null && d.prezzi[v.id]!==v.valore);
+    const vs=d.vendita[v.id]||{}; const vmode=vs.mode||'eur'; const vval=(vs.val!=null?vs.val:''); const sell=sellPriceOf(d,v);
+    h+='<div class="row2">'
+      +'<div class="rowtop">'
+        +'<div class="cedphoto" data-ph="'+v.id+'">'+(PHOTOS[v.id]?'<img src="'+PHOTOS[v.id]+'"><span class="rmph2">×</span>':'<span class="pplus">+foto</span>')+'</div>'
+        +'<div class="rn"><div class="rd">'+v.desc+'</div><div class="rm">'+esc(rmeta)+(ovr?' · <span class="orig">mag. '+euro(v.valore)+'</span>':'')+'</div></div>'
+        +'<span class="rv rvedit'+(ovr?' ovr':'')+'" data-price="'+v.id+'" title="Prezzo presa in carico / trattativa">'+euro(pr)+'</span>'
+        +'<button class="x" data-rm="'+v.id+'">×</button>'
+      +'</div>'
+      +'<div class="rowbot">'
+        +'<span class="vlab">Prezzo di vendita</span>'
+        +'<button class="vmode" data-vmode="'+v.id+'" title="Tocca per € o %">'+(vmode==='pct'?'%':'€')+'</button>'
+        +'<input class="vinp" data-vval="'+v.id+'" value="'+vval+'" inputmode="numeric" placeholder="'+(vmode==='pct'?'+%':'prezzo')+'">'
+        +'<span class="vres">'+euro(sell)+'</span>'
+      +'</div>'
+    +'</div>';
+  });
+  h+='</div>';
+
+  // PRENDO
+  h+='<div class="side prendo"><div class="sh"><span class="lbl">Prendiamo (dal commerciante)</span><span class="tot">'+euro(totP)+'</span></div>';
+  if(!d.prendo.length) h+='<div class="none">Aggiungi i veicoli che ci dà in cambio.</div>';
+  d.prendo.forEach((p,i)=>{
+    h+='<div class="row"><div class="rn"><div class="rd">'+esc(p.desc)+'</div>'+(p.note?'<div class="rm">'+esc(p.note)+'</div>':'')+'</div>'
+      +'<div style="display:flex;align-items:center;gap:8px"><span class="rv">'+euro(p.val)+'</span>'
+      +'<button class="x" data-rmp="'+i+'">×</button></div></div>';
+  });
+  h+='<div class="addform"><input class="d" id="pd" placeholder="Veicolo (es. Porsche Macan)"><input class="v" id="pv" placeholder="Valore €" inputmode="numeric"><button id="padd">+</button></div>';
+  h+='</div>';
+
+  // conguaglio
+  h+='<div class="cong '+congClass+'">'
+    +'<div class="r">Valore ceduto <b>'+euro(totC)+'</b></div>'
+    +'<div class="r">Valore ricevuto <b>'+euro(totP)+'</b></div>'
+    +'<div class="big"><span class="cl">'+congLbl+'</span><span class="cv">'+congVal+'</span></div></div>';
+
+  // actions
+  h+='<div class="actions">'
+    +'<button class="primary" id="aPdf">Proposta PDF</button>'
+    +'<button id="aCopy">Copia riepilogo</button>'
+    +'</div>';
+  h+='<div class="actions" style="margin-top:7px">'
+    +'<button id="aSvuota">Svuota</button>'
+    +'<button class="danger" id="aDel">Elimina</button>'
+    +'</div>';
+  h+='</div>';
+  body.innerHTML=h;
+
+  // wire
+  document.getElementById("dn").onchange=e=>{ d.name=e.target.value.trim()||d.name; renderDealers(); save(); };
+  document.getElementById("aPdf").onclick=()=>generaProposta(d);
+  body.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ d.cedo=d.cedo.filter(x=>String(x)!==b.dataset.rm); if(d.prezzi)delete d.prezzi[b.dataset.rm]; if(d.vendita)delete d.vendita[b.dataset.rm]; renderAll(); save(); });
+  body.querySelectorAll("[data-price]").forEach(el=>el.onclick=()=>{ const v=byId(el.dataset.price); if(v) editPrice(d,v,el); });
+  body.querySelectorAll("[data-ph]").forEach(el=>el.onclick=e=>{ e.stopPropagation(); const id=el.dataset.ph;
+    if(e.target.classList.contains("rmph2")) removePhoto(id); else pickPhoto(id); });
+  body.querySelectorAll("[data-vmode]").forEach(b=>b.onclick=()=>{ const id=b.dataset.vmode; d.vendita=d.vendita||{};
+    const s=d.vendita[id]||{mode:"eur",val:""}; s.mode=(s.mode==="pct"?"eur":"pct"); d.vendita[id]=s; save(); renderDeal(); renderKPIs(); });
+  body.querySelectorAll("[data-vval]").forEach(inp=>{ inp.onchange=()=>{ const id=inp.dataset.vval; d.vendita=d.vendita||{};
+    const mode=(d.vendita[id]&&d.vendita[id].mode)||"eur"; const raw=inp.value.trim();
+    if(raw==="") delete d.vendita[id]; else d.vendita[id]={mode, val:parseVal(raw)}; save(); renderDeal(); renderKPIs(); };
+    inp.onclick=e=>e.stopPropagation(); });
+  body.querySelectorAll("[data-rmp]").forEach(b=>b.onclick=()=>{ d.prendo.splice(+b.dataset.rmp,1); renderDeal(); renderKPIs(); save(); });
+  const padd=()=>{ const pd=document.getElementById("pd"), pv=document.getElementById("pv");
+    const desc=pd.value.trim(); if(!desc)return; const val=parseVal(pv.value);
+    d.prendo.push({desc, val, note:""}); renderDeal(); renderKPIs(); save(); setTimeout(()=>document.getElementById("pd").focus(),0); };
+  document.getElementById("padd").onclick=padd;
+  document.getElementById("pv").addEventListener("keydown",e=>{ if(e.key==="Enter")padd(); });
+  document.getElementById("pd").addEventListener("keydown",e=>{ if(e.key==="Enter")document.getElementById("pv").focus(); });
+  document.getElementById("aCopy").onclick=()=>copySummary(d);
+  document.getElementById("aSvuota").onclick=()=>{ if(confirmLite("Svuotare la trattativa di "+d.name+"?")){ d.cedo=[]; d.prendo=[]; renderAll(); save(); } };
+  document.getElementById("aDel").onclick=()=>{ if(confirmLite("Eliminare il commerciante "+d.name+"?")) delDealer(d.id); };
+}
+function parseVal(s){ s=(s||"").replace(/[^\d,.-]/g,"").replace(/\./g,"").replace(",","."); const n=parseFloat(s); return isNaN(n)?0:n; }
+
+function renderKPIs(){
+  const veic=state.dealers.reduce((s,d)=>s+d.cedo.length,0);
+  const val=state.dealers.reduce((s,d)=>s+d.cedo.map(byId).filter(Boolean).reduce((a,v)=>a+priceOf(d,v),0),0);
+  document.getElementById("kDealers").textContent=state.dealers.length;
+  document.getElementById("kVeic").textContent=veic;
+  document.getElementById("kVal").textContent=euro(val);
+  if(typeof updateMobile==="function") updateMobile();
+}
+function renderAll(){ renderCats(); renderBrands(); renderGrid(); renderDealers(); renderDeal(); renderKPIs(); updateMobile(); }
+
+/* ---------- summary / backup ---------- */
+function summaryText(d){
+  d.prezzi=d.prezzi||{};
+  const cedoV=d.cedo.map(byId).filter(Boolean);
+  const totC=cedoV.reduce((s,v)=>s+priceOf(d,v),0);
+  const totP=d.prendo.reduce((s,p)=>s+(+p.val||0),0);
+  const diff=totC-totP;
+  let L=[];
+  L.push("PROPOSTA DI PERMUTA — "+d.name);
+  L.push("Autosalmaso · stock al "+((STOCK_INFO&&STOCK_INFO.date)||"30/09/2026"));
+  L.push("");
+  L.push("CEDIAMO ("+cedoV.length+" veicoli) — "+euro(totC));
+  cedoV.forEach(v=>L.push("  • "+v.desc+(v.targa?" ("+v.targa+")":"")+" — "+euro(priceOf(d,v))));
+  L.push("");
+  L.push("PRENDIAMO ("+d.prendo.length+" veicoli) — "+euro(totP));
+  d.prendo.forEach(p=>L.push("  • "+p.desc+(p.note?" ("+p.note+")":"")+" — "+euro(p.val)));
+  L.push("");
+  if(diff>0) L.push("CONGUAGLIO A NOSTRO FAVORE: "+euro(diff));
+  else if(diff<0) L.push("CONGUAGLIO A SUO FAVORE: "+euro(-diff));
+  else L.push("SCAMBIO ALLA PARI");
+  return L.join("\n");
+}
+function copySummary(d){
+  const txt=summaryText(d);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast("Riepilogo copiato")).catch(()=>showText("Riepilogo — "+d.name, txt));
+  } else showText("Riepilogo — "+d.name, txt);
+}
+
+/* ---------- PDF proposta ---------- */
+async function generaProposta(d){
+  const cedoV=d.cedo.map(byId).filter(Boolean);
+  if(!cedoV.length){ toast("Aggiungi almeno un veicolo"); return; }
+  if(!window.jspdf||!window.jspdf.jsPDF){ toast("Libreria PDF non pronta, riprova"); return; }
+  toast("Genero il PDF…");
+  const downloads=(window.claude&&window.claude.use)? await window.claude.use("downloads"):null;
+  const { jsPDF }=window.jspdf;
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=210, M=14;
+  const logoEl=document.querySelector(".applogo");
+  // header band
+  doc.setFillColor(27,27,31); doc.rect(0,0,W,26,"F");
+  if(logoEl){ try{ doc.addImage(logoEl.src,"PNG",M,8,36,11); }catch(e){} }
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(15);
+  doc.text("Proposta commerciale",W-M,13,{align:"right"});
+  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(200,200,200);
+  doc.text("Autosalmaso S.r.l.  ·  "+new Date().toLocaleDateString("it-IT"),W-M,19,{align:"right"});
+  doc.setFillColor(200,16,46); doc.rect(0,26,W,1.2,"F");
+  let y=38;
+  doc.setTextColor(27,31,39); doc.setFont("helvetica","bold"); doc.setFontSize(12);
+  doc.text("Spett.le "+(d.name||"Cliente"),M,y); y+=9;
+  let tot=0;
+  cedoV.forEach(v=>{
+    const boxH=30;
+    if(y+boxH>284){ doc.addPage(); y=20; }
+    const sell=sellPriceOf(d,v); tot+=sell;
+    doc.setDrawColor(216,220,226); doc.setLineWidth(0.3); doc.roundedRect(M,y,W-2*M,boxH,2,2,"S");
+    let tx=M+5;
+    if(PHOTOS[v.id]){ try{ doc.addImage(PHOTOS[v.id],"JPEG",M+3,y+3,36,24); tx=M+3+36+5; }catch(e){} }
+    doc.setTextColor(27,31,39); doc.setFont("helvetica","bold"); doc.setFontSize(12);
+    doc.text(v.desc,tx,y+9,{maxWidth:W-2*M-(tx-M)-42});
+    const m=VMETA[v.id]||{};
+    const specs=[(v.anno?("Anno "+v.anno):""),((m.km!=null&&m.km!=="")?fmtKm(m.km):""),(m.colore?("Colore "+m.colore):""),(v.targa?("Targa "+v.targa):"")].filter(Boolean).join("    ·    ");
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(90,96,105);
+    doc.text(specs||" ",tx,y+17);
+    doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(200,16,46);
+    doc.text(euro(sell),W-M-5,y+19,{align:"right"});
+    y+=boxH+5;
+  });
+  if(y+16>290){ doc.addPage(); y=20; }
+  doc.setDrawColor(200,16,46); doc.setLineWidth(0.5); doc.line(M,y,W-M,y); y+=8;
+  doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(27,31,39);
+  doc.text("Totale proposta",M,y); doc.text(euro(tot),W-M,y,{align:"right"});
+  const blob=doc.output("blob");
+  const fname="Proposta_"+((d.name||"commerciante").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")||"commerciante")+".pdf";
+  if(!downloads){ toast("Download non disponibile in questa vista"); return; }
+  try{ await downloads.save({filename:fname,data:blob}); toast("PDF pronto"); }
+  catch(e){ if(e&&e.code==="declined") toast("Download annullato"); else toast("Download non riuscito"); }
+}
+function exportBackup(){
+  const data=JSON.stringify({dealers:state.dealers, active:state.active, vmeta:VMETA}, null, 2);
+  showText("Backup trattative", data, "Copia questo testo e conservalo. Per ripristinare, incollalo in «Importa backup».");
+}
+function importBackup(){
+  showText("Importa backup", "", "Incolla qui un backup esportato e premi «Importa».", true, (val)=>{
+    try{ const d=JSON.parse(val); if(d&&Array.isArray(d.dealers)){ state.dealers=d.dealers; state.active=d.active||(d.dealers[0]&&d.dealers[0].id)||null; if(d.vmeta){ VMETA=d.vmeta; saveMeta(); } renderAll(); save(); closeModal(); toast("Backup importato"); }
+      else toast("Formato non valido"); }catch(e){ toast("Testo non valido"); }
+  });
+}
+
+/* ---------- modal ---------- */
+function showText(title, text, hint, editable, onOk){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML="";
+  const ta=document.getElementById("modalTa"); ta.style.display="block"; ta.value=text; ta.readOnly=!editable;
+  document.getElementById("modalHint").textContent=hint||"";
+  const btns=document.getElementById("modalBtns"); btns.innerHTML="";
+  if(editable){
+    const ok=mk("Importa","primary",()=>onOk(ta.value)); btns.appendChild(ok);
+  } else {
+    const cp=mk("Copia","primary",()=>{ if(navigator.clipboard){navigator.clipboard.writeText(ta.value).then(()=>toast("Copiato"));} else { ta.select(); } });
+    btns.appendChild(cp);
+  }
+  btns.appendChild(mk("Chiudi","",closeModal));
+  document.getElementById("modal").classList.add("show");
+}
+function confirmLite(msg){ return window.__c ? true : realConfirm(msg); }
+function realConfirm(msg){
+  // simple inline confirm via modal would be async; use a lightweight approach
+  return _confirm(msg);
+}
+let _confirmResolver=null;
+function _confirm(msg){
+  // synchronous fallback: use a quick window overlay is not possible sync; use a yes toast pattern
+  return doubleTapConfirm(msg);
+}
+const _pending={};
+function doubleTapConfirm(msg){
+  // Require a second click within 2.5s by storing a flag keyed on msg
+  if(_pending[msg]){ delete _pending[msg]; return true; }
+  _pending[msg]=true; toast("Tocca di nuovo per confermare"); setTimeout(()=>{delete _pending[msg];},2500); return false;
+}
+function mk(label,cls,fn){ const b=document.createElement("button"); b.textContent=label; if(cls)b.className=cls; b.onclick=fn; return b; }
+function closeModal(){ document.getElementById("modal").classList.remove("show"); }
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal")closeModal(); });
+
+/* ---------- photos (IndexedDB) ---------- */
+function idbOpen(){ return new Promise(res=>{ try{
+  const r=indexedDB.open("autosalmaso_foto",1);
+  r.onupgradeneeded=e=>{ e.target.result.createObjectStore("ph"); };
+  r.onsuccess=e=>{ photodb=e.target.result; res(); };
+  r.onerror=()=>res();
+}catch(e){ res(); } }); }
+function idbAll(){ return new Promise(res=>{ if(!photodb)return res({});
+  try{ const st=photodb.transaction("ph","readonly").objectStore("ph"); const out={};
+    const c=st.openCursor(); c.onsuccess=e=>{ const cur=e.target.result; if(cur){ out[cur.key]=cur.value; cur.continue(); } else res(out); }; c.onerror=()=>res(out);
+  }catch(e){ res({}); } }); }
+function idbPut(k,v){ try{ photodb&&photodb.transaction("ph","readwrite").objectStore("ph").put(v,k); }catch(e){} }
+function idbDel(k){ try{ photodb&&photodb.transaction("ph","readwrite").objectStore("ph").delete(k); }catch(e){} }
+
+function fileToThumb(file){ return new Promise(res=>{
+  const url=URL.createObjectURL(file); const img=new Image();
+  img.onload=()=>{ const max=620; let w=img.width,h=img.height; const s=Math.min(1,max/Math.max(w,h));
+    w=Math.round(w*s); h=Math.round(h*s);
+    const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+    cv.getContext("2d").drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
+    try{ res(cv.toDataURL("image/jpeg",0.62)); }catch(e){ res(null); } };
+  img.onerror=()=>{ URL.revokeObjectURL(url); res(null); }; img.src=url; }); }
+
+function pickPhoto(id){ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+  inp.onchange=async()=>{ const f=inp.files&&inp.files[0]; if(!f)return;
+    toast("Carico foto…"); const t=await fileToThumb(f); if(!t){ toast("Immagine non valida"); return; }
+    PHOTOS[id]=t; idbPut(id,t); renderGrid(); renderDeal(); toast("Foto aggiunta"); };
+  inp.click(); }
+function removePhoto(id){ delete PHOTOS[id]; idbDel(id); renderGrid(); renderDeal(); }
+
+function priceOf(d,v){ return (d&&d.prezzi&&d.prezzi[v.id]!=null)?d.prezzi[v.id]:v.valore; }
+function sellPriceOf(d,v){ const base=priceOf(d,v); const s=d&&d.vendita&&d.vendita[v.id];
+  if(!s||s.val==null||s.val==="") return base;
+  if(s.mode==="pct") return Math.round(base*(1+(+s.val)/100));
+  return Math.round(+s.val); }
+function editPrice(d, v, el){
+  d.prezzi=d.prezzi||{};
+  const cur=(d.prezzi[v.id]!=null)?d.prezzi[v.id]:v.valore;
+  const inp=document.createElement("input"); inp.className="chipin"; inp.style.width="96px"; inp.style.textAlign="right";
+  inp.value=cur; inp.inputMode="numeric";
+  el.replaceWith(inp); inp.focus(); inp.select();
+  let done=false;
+  const commit=()=>{ if(done)return; done=true;
+    const n=parseVal(inp.value);
+    if(inp.value.trim()===""||n===v.valore) delete d.prezzi[v.id]; else d.prezzi[v.id]=n;
+    save(); renderDeal(); renderKPIs(); };
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault();inp.blur();} if(e.key==="Escape"){done=true;renderDeal();} });
+  inp.addEventListener("blur",commit);
+}
+
+function editChip(id, field, el){
+  const m=metaOf(id);
+  const inp=document.createElement("input"); inp.className="chipin";
+  inp.value = field==="km" ? (m.km!=null?m.km:"") : (m.colore||"");
+  inp.placeholder = field==="km" ? "es. 45000" : "es. Nero";
+  if(field==="km") inp.inputMode="numeric";
+  el.replaceWith(inp); inp.focus(); inp.select();
+  let done=false;
+  const commit=()=>{ if(done)return; done=true;
+    if(field==="km"){ m.km = inp.value.trim()===""?null:parseVal(inp.value); }
+    else { m.colore = inp.value.trim(); }
+    saveMeta(); renderGrid(); renderDeal(); };
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); }
+    if(e.key==="Escape"){ done=true; renderGrid(); } });
+  inp.addEventListener("blur",commit);
+  inp.addEventListener("click",e=>e.stopPropagation());
+}
+
+function exportPhotos(){ const n=Object.keys(PHOTOS).length;
+  showText("Esporta foto ("+n+")", JSON.stringify(PHOTOS),
+    "Copia tutto e conservalo: contiene le foto. Su un altro dispositivo incollalo in «Importa foto»."); }
+function importPhotos(){ showText("Importa foto","","Incolla qui le foto esportate, poi «Importa».",true,val=>{
+  try{ const o=JSON.parse(val); let n=0; Object.keys(o).forEach(k=>{ PHOTOS[k]=o[k]; idbPut(isNaN(+k)?k:+k,o[k]); n++; });
+    renderGrid(); renderDeal(); closeModal(); toast(n+" foto importate"); }catch(e){ toast("Testo non valido"); } }); }
+
+function openMenu(title, items){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalTa").style.display="none";
+  document.getElementById("modalHint").textContent="";
+  const body=document.getElementById("modalBody"); body.innerHTML="";
+  const wrap=document.createElement("div"); wrap.style.cssText="display:flex;flex-direction:column;gap:8px";
+  items.forEach(it=>{ const b=document.createElement("button"); b.className="menubtn"; b.textContent=it.label; b.onclick=it.fn; wrap.appendChild(b); });
+  body.appendChild(wrap);
+  const btns=document.getElementById("modalBtns"); btns.innerHTML=""; btns.appendChild(mk("Chiudi","",closeModal));
+  document.getElementById("modal").classList.add("show");
+}
+
+/* ---------- fonte dati magazzino ---------- */
+const GH_URLS=["magazzino.json","/Stock/magazzino.json","https://raw.githubusercontent.com/Autosalmaso2026/Stock/main/magazzino.json"];
+const GH_INTERNO=["magazzino_interno.json","/Stock/magazzino_interno.json","https://raw.githubusercontent.com/Autosalmaso2026/Stock/main/magazzino_interno.json"];
+async function fetchGithub(urls){
+  for(const u of urls){ try{ const uu=u+(u.indexOf("http")===0?("?t="+Date.now()):""); const r=await fetch(uu,{cache:"no-store"});
+    if(r.ok){ const d=await r.json(); if(Array.isArray(d)&&d.length) return d; } }catch(e){} }
+  return null;
+}
+function mapGithubCar(c){
+  const marca=(c.marca||"").toString().trim(), modello=(c.modello||"").toString().trim();
+  const desc=[marca,modello].filter(Boolean).join(" ").trim()||"(senza descrizione)";
+  const carico=parseDate(c.imm)||null;
+  let anno=carico?+carico.slice(0,4):null; if(!anno){ const mm=(""+(c.imm||"")).match(/\d{4}/); if(mm)anno=+mm[0]; }
+  const classe=((c.classe||"")+" "+(c.tipo||"")).toLowerCase();
+  const cat=/moto|scooter|ciclo/.test(classe)?"moto":"vendita";
+  return {desc, brand:cleanBrand(desc)||marca.toUpperCase(), targa:(c.targa||"").toString().trim(),
+    anno, valore:Math.round(parseNum(c.prezzo)), iva:"", cat, carico,
+    _km: parseNum(c.km)>0?Math.round(parseNum(c.km)):null, _colore:(c.colore||"").toString().trim()};
+}
+async function loadFromGithub(which){
+  const raw = await fetchGithub(which==="interno"?GH_INTERNO:GH_URLS);
+  if(!raw) return false;
+  const items = raw.map(mapGithubCar); normalizeStock(items);
+  items.forEach(v=>{ if(v._km!=null||v._colore){ const m=metaOf(v.id); if(v._km!=null)m.km=v._km; if(v._colore)m.colore=v._colore; } });
+  items.forEach(v=>{ delete v._km; delete v._colore; }); saveMeta();
+  STOCK=items;
+  STOCK_INFO={date:new Date().toLocaleDateString("it-IT"),
+    source: which==="interno"?"Magazzino interno (GitHub)":"StockSpark (GitHub, live)",
+    price: which==="interno"?"carico":"vendita"};
+  return true;
+}
+function vkeyId(v,i){ const t=(v.targa||"").toString().trim(); return t?("T"+t):("X"+i); }
+function normalizeStock(list){ const seen={}; list.forEach((v,i)=>{ let k=vkeyId(v,i); if(seen[k]) k=k+"#"+i; seen[k]=1; v.id=k; }); return list; }
+function cleanBrand(desc){ let b=(desc||"").trim().split(/\s+/)[0].toUpperCase(); const map={PORCHE:"PORSCHE",SUZUKY:"SUZUKI"}; return map[b]||b; }
+function parseNum(v){ if(typeof v==="number") return v; return parseVal((v||"").toString()); }
+function parseDate(v){
+  if(v==null||v==="") return null;
+  if(v instanceof Date && !isNaN(v.getTime())) return v.getFullYear()+"-"+("0"+(v.getMonth()+1)).slice(-2)+"-"+("0"+v.getDate()).slice(-2);
+  const s=v.toString().trim(); if(!s) return null;
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return m[1]+"-"+m[2]+"-"+m[3];
+  m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/); if(m){ let y=m[3]; if(y.length===2)y="20"+y; if(+y>=2000&&+y<=2026) return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2); }
+  const d=new Date(s); if(!isNaN(d.getTime())&&d.getFullYear()>=2000&&d.getFullYear()<=2026) return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  return null;
+}
+function parseCristianWB(wb){
+  const shName = wb.SheetNames.find(n=>/stock/i.test(n)) || wb.SheetNames[0];
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[shName], {header:1, raw:true, defval:""});
+  const out=[]; let cat="vendita";
+  rows.forEach(r=>{
+    const desc=(r[0]||"").toString().trim(); if(!desc) return;
+    const U=desc.toUpperCase();
+    if(U.startsWith("MAGAZZINO")||U==="DESCRIZIONE") return;
+    if(U.startsWith("TOTALE MAGAZZINO IN VENDITA")){ cat="stock"; return; }
+    if(U==="MOTOVEICOLI"||U.startsWith("MOTOVEICOLI")){ cat="moto"; return; }
+    if(U.startsWith("TOTALE")) return;
+    let targa=(r[1]||"").toString().trim(); if(/^\d{4}-\d\d-\d\d/.test(targa)) targa="";
+    const carico=parseDate(r[2]);
+    out.push({desc, brand:cleanBrand(desc), targa, anno: carico?+carico.slice(0,4):null, valore:Math.round(parseNum(r[3])), iva:(r[4]||"").toString().trim().toUpperCase(), cat, carico});
+  });
+  return out;
+}
+function parseStockSparkWB(wb){
+  const sh=wb.Sheets[wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(sh,{defval:"",raw:true});
+  if(!rows.length) return [];
+  const keys=Object.keys(rows[0]);
+  const find=(...c)=>keys.find(k=>c.some(x=>k.toLowerCase().includes(x)));
+  const kMarca=find("marca","brand"), kMod=find("modello","model","allestimento","versione","descrizione","descr"),
+    kTarga=find("targa"), kKm=find("km","chilometr","percorrenza","mileage"), kCol=find("colore","color"),
+    kPrz=find("prezzo di vendita","prezzo vendita","prezzo","listino","price"),
+    kImm=find("immatricol","prima immatric"), kCar=find("carico","ingresso","giacenza","stock"),
+    kTipo=find("tipo","categoria","segmento");
+  return rows.map(r=>{
+    const desc=[kMarca?r[kMarca]:"",kMod?r[kMod]:""].filter(Boolean).join(" ").trim();
+    const carico=parseDate(kCar?r[kCar]:"")||parseDate(kImm?r[kImm]:"");
+    const tipo=(kTipo?r[kTipo]:"").toString().toLowerCase();
+    const cat=/moto|scooter|ciclo/.test(tipo)?"moto":"vendita";
+    const km=kKm?Math.round(parseNum(r[kKm])):0;
+    return {desc:desc||"(senza descrizione)", brand:cleanBrand(desc), targa:(kTarga?r[kTarga]:"").toString().trim(),
+      anno: carico?+carico.slice(0,4):null, valore:Math.round(parseNum(kPrz?r[kPrz]:"")), iva:"", cat, carico,
+      _km: km>0?km:null, _colore:(kCol?r[kCol]:"").toString().trim()};
+  }).filter(x=>x.desc && x.desc!=="(senza descrizione)" || x.targa);
+}
+function stripId(v){ const o={}; for(const k in v){ if(k!=="id") o[k]=v[k]; } return o; }
+function chooseStockFile(kind){
+  if(typeof XLSX==="undefined"){ toast("Libreria non ancora pronta, riprova tra un attimo"); return; }
+  const inp=document.createElement("input"); inp.type="file"; inp.accept=".xls,.xlsx,.csv";
+  inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f)return; toast("Leggo il file…");
+    const rd=new FileReader();
+    rd.onload=()=>{ try{
+      const wb=XLSX.read(rd.result,{type:"array",cellDates:true});
+      const items=kind==="cristian"?parseCristianWB(wb):parseStockSparkWB(wb);
+      if(!items.length){ toast("Nessun veicolo letto dal file"); return; }
+      applyImportedStock(items, kind, f.name);
+    }catch(e){ toast("File non leggibile"); } };
+    rd.readAsArrayBuffer(f); };
+  inp.click();
+}
+function applyImportedStock(items, kind, fname){
+  normalizeStock(items);
+  if(kind==="stockspark"){ items.forEach(v=>{ if(v._km!=null||v._colore){ const m=metaOf(v.id); if(v._km!=null)m.km=v._km; if(v._colore)m.colore=v._colore; } }); saveMeta(); }
+  items.forEach(v=>{ delete v._km; delete v._colore; });
+  STOCK=items;
+  const price = kind==="cristian" ? "carico" : "vendita";
+  STOCK_INFO={date:new Date().toLocaleDateString("it-IT"), source:(kind==="cristian"?"File magazzino":"StockSpark")+" · "+fname, price};
+  try{ localStorage.setItem(LS_STOCK, JSON.stringify({items:STOCK.map(stripId), date:STOCK_INFO.date, source:STOCK_INFO.source, price})); }catch(e){}
+  state.filter.brand=""; renderAll(); updateStockInfo(); closeModal();
+  toast(STOCK.length+" veicoli caricati");
+}
+function loadStock(){
+  let items=null; const info={date:"30/09/2026", source:"File magazzino 30/09/2026", price:"carico"};
+  try{ const r=localStorage.getItem(LS_STOCK); if(r){ const d=JSON.parse(r); if(d&&Array.isArray(d.items)&&d.items.length){ items=d.items; if(d.date)info.date=d.date; if(d.source)info.source=d.source; if(d.price)info.price=d.price; } } }catch(e){}
+  STOCK = items ? items : JSON.parse(JSON.stringify(DEFAULT_STOCK));
+  normalizeStock(STOCK); STOCK_INFO=info;
+}
+function resetStock(){ try{ localStorage.removeItem(LS_STOCK); }catch(e){} loadStock(); state.filter.brand=""; renderAll(); updateStockInfo(); closeModal(); toast("Ripristinato stock 30/09/2026"); }
+function updateStockInfo(){
+  const h=document.getElementById("hsub"); if(h) h.textContent=STOCK.length+" veicoli ("+STOCK.filter(v=>v.cat==='vendita').length+" auto in vendita, "+STOCK.filter(v=>v.cat==='moto').length+" moto)";
+  const sd=document.getElementById("stockdate"); if(sd) sd.textContent=(STOCK_INFO&&STOCK_INFO.date)||"—";
+  const pb=document.getElementById("pricemode");
+  if(pb){ const pm=(STOCK_INFO&&STOCK_INFO.price)||"carico";
+    pb.className="pbadge "+pm;
+    pb.textContent = pm==="vendita" ? "Prezzi di VENDITA (StockSpark)" : "Prezzi di PRESA IN CARICO (magazzino)";
+    pb.title=(STOCK_INFO&&STOCK_INFO.source)||""; }
+}
+
+/* ---------- init ---------- */
+document.getElementById("search").addEventListener("input",e=>{ state.filter.q=e.target.value; renderGrid(); });
+document.getElementById("brand").addEventListener("change",e=>{ state.filter.brand=e.target.value; renderGrid(); });
+document.getElementById("sort").addEventListener("change",e=>{ state.filter.sort=e.target.value; renderGrid(); });
+document.getElementById("dataBtn").onclick=()=>openMenu("Foto e backup",[
+  {label:"📷  Esporta foto (per un altro dispositivo)", fn:exportPhotos},
+  {label:"📥  Importa foto", fn:importPhotos},
+  {label:"💾  Esporta trattative", fn:exportBackup},
+  {label:"📂  Importa trattative", fn:importBackup},
+]);
+document.getElementById("stockBtn").onclick=()=>openMenu("Carica magazzino",[
+  {label:"🌐  Aggiorna da StockSpark (GitHub, live) — prezzi di VENDITA", fn:async()=>{ toast("Carico da GitHub…"); const ok=await loadFromGithub("stockspark"); if(ok){ state.filter.brand=""; renderAll(); updateStockInfo(); closeModal(); toast(STOCK.length+" veicoli (vendita)"); } else toast("GitHub non raggiungibile"); }},
+  {label:"🌐  Magazzino interno (GitHub) — prezzi di PRESA IN CARICO", fn:async()=>{ toast("Carico da GitHub…"); const ok=await loadFromGithub("interno"); if(ok){ state.filter.brand=""; renderAll(); updateStockInfo(); closeModal(); toast(STOCK.length+" veicoli (presa in carico)"); } else toast("Magazzino interno non ancora pubblicato su GitHub"); }},
+  {label:"📄  Da file magazzino (Cristian) — presa in carico", fn:()=>chooseStockFile("cristian")},
+  {label:"🔗  Da export StockSpark (.xlsx/.csv) — vendita", fn:()=>chooseStockFile("stockspark")},
+  {label:"↩︎  Ripristina stock del 30/09/2026 (presa in carico)", fn:resetStock},
+]);
+/* ---------- mobile ---------- */
+function setMobileView(m){
+  document.body.classList.toggle("show-pool",m==="pool");
+  document.body.classList.toggle("show-deal",m==="deal");
+  document.querySelectorAll(".mtab").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+  const btn=document.getElementById("cbBtn"); if(btn) btn.textContent = m==="pool" ? "Trattativa →" : "← Veicoli";
+  window.scrollTo(0,0);
+}
+function updateMobile(){
+  const d=activeDealer();
+  const dt=document.querySelector('.mtab[data-m="deal"]');
+  if(dt) dt.textContent = d ? ("Trattativa · "+(d.name||"").split(" ")[0]) : "Trattativa";
+  const bar=document.getElementById("congbar"); if(!bar) return;
+  let diff=0;
+  if(d){ const totC=d.cedo.map(byId).filter(Boolean).reduce((s,v)=>s+priceOf(d,v),0);
+    const totP=d.prendo.reduce((s,p)=>s+(+p.val||0),0); diff=totC-totP; }
+  document.getElementById("cbVal").textContent=euro(Math.abs(diff));
+  bar.classList.toggle("fav",diff>0); bar.classList.toggle("sfav",diff<0);
+  bar.querySelector(".cb-l").textContent = diff>0?"Conguaglio a noi":(diff<0?"Conguaglio a lui":"In pari");
+}
+document.querySelectorAll(".mtab").forEach(b=>b.onclick=()=>setMobileView(b.dataset.m));
+document.getElementById("cbBtn").onclick=()=>setMobileView(document.body.classList.contains("show-pool")?"deal":"pool");
+
+async function init(){
+  await idbOpen();
+  PHOTOS = await idbAll();
+  loadMeta();
+  load();
+  loadStock();                 // fallback immediato: locale / snapshot 30-09
+  updateStockInfo();
+  if(!state.dealers.length) addDealer("Commerciante 1"); else renderAll();
+  updateMobile();
+  // poi aggiorna con lo stock live da GitHub (StockSpark = prezzi di vendita)
+  try{ const ok=await loadFromGithub("stockspark");
+    if(ok){ state.filter.brand=""; renderAll(); updateStockInfo(); toast(STOCK.length+" veicoli live da StockSpark"); } }catch(e){}
+}
+init();
+</script>
+</body>
+</html>

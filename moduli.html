@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autosalmaso · Modulistica</title>
+<style>
+  :root{--dark:#15171c;--accent:#c8102e;--line:#e4e7eb;--muted:#6c7280;--panel:#fff;--bg:#eceef1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--dark);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  header{background:var(--dark);color:#fff;padding:16px 22px;border-bottom:3px solid var(--accent);display:flex;align-items:baseline;gap:12px}
+  header b{font-size:16px;letter-spacing:.5px}
+  header span{font-size:12px;opacity:.6}
+  .wrap{max-width:860px;margin:22px auto;padding:0 18px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .grp{margin:22px 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+  .grp::before{content:"";width:16px;height:2px;background:var(--accent);border-radius:2px}
+  a.card{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:8px 0;text-decoration:none;color:inherit;transition:.12s}
+  a.card:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 6px 20px -12px rgba(0,0,0,.4)}
+  a.card.hero{background:var(--dark);color:#fff;border-color:var(--dark)}
+  a.card.hero .d{color:#cfd3d9}
+  .card .n{font-weight:700;font-size:15px}
+  .card .d{font-size:12.5px;color:var(--muted)}
+  .card .go{margin-left:auto;color:var(--accent);font-weight:700;font-size:18px}
+  a.card.hero .go{color:#fff}
+  .tag{display:inline-block;font-size:10px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:1px}
+  .tag.s{background:#e9f3ee;color:#1c7a4a}.tag.t{background:#fdecef;color:var(--accent)}.tag.c{background:#eef1f4;color:var(--muted)}
+  footer{max-width:860px;margin:10px auto 40px;padding:0 18px;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<header><b>AUTOSALMASO</b><span>Modulistica · generatori</span></header>
+<div class="wrap">
+  <p class="lead">Ogni modulo si compila a schermo e si stampa / salva in PDF. <span class="tag s">stock</span> = pesca l'auto da StockSpark · <span class="tag t">timbro</span> = casella timbro concessionaria.</p>
+
+  <div class="grp">Strumenti (Edoardo)</div>
+  <a class="card hero" href="trattative.html"><div><div class="n">Magazzino interattivo / Trattative <span class="tag s">stock</span></div><div class="d">Da telefono/iPad: stock live, permute coi commercianti, conguaglio al volo. Prezzi di vendita (StockSpark) o di presa in carico (magazzino).</div></div><div class="go">→</div></a>
+
+  <div class="grp">Vendita</div>
+  <a class="card hero" href="./"><div><div class="n">Contratto di vendita <span class="tag s">stock</span> <span class="tag t">timbro</span></div><div class="d">Nuovo / usato con CGA — auto da StockSpark + filtri. Il link principale di Edoardo.</div></div><div class="go">→</div></a>
+  <a class="card" href="dichiarazione-sostitutiva.html"><div><div class="n">Dichiarazione sostitutiva <span class="tag s">stock</span></div><div class="d">Acquirente / società, bene strumentale — artt. 46-47 DPR 445/2000</div></div><div class="go">→</div></a>
+
+  <div class="grp">Entrata</div>
+  <a class="card" href="presa.html"><div><div class="n">Presa in carico <span class="tag t">timbro</span></div><div class="d">Conto vendita / permuta / conto esposizione — dichiarazioni e manleva (auto in ingresso: a mano)</div></div><div class="go">→</div></a>
+
+  <div class="grp">Uscita temporanea</div>
+  <a class="card" href="affidamento.html"><div><div class="n">Affidamento / uscita veicolo <span class="tag s">stock</span> <span class="tag t">timbro</span></div><div class="d">Cortesia (comodato) / prova / ritiro pre-passaggio — responsabilità e RCA</div></div><div class="go">→</div></a>
+  <a class="card" href="rca.html"><div><div class="n">Dichiarazione responsabilità (solo RCA)</div><div class="d">Firma del cliente — confluisce anche nell'Affidamento come causale</div></div><div class="go">→</div></a>
+
+  <div class="grp">Consegna</div>
+  <a class="card" href="consegna.html"><div><div class="n">Consegna documenti e veicolo <span class="tag s">stock</span> <span class="tag t">timbro</span></div><div class="d">Ricevuta: DU/libretto, CdP, COC, chiavi, uso/manut + stato alla consegna</div></div><div class="go">→</div></a>
+
+  <div class="grp">Trasversali</div>
+  <a class="card" href="stato-veicolo.html"><div><div class="n">Allegato — Stato veicolo <span class="tag s">stock</span></div><div class="d">Foto / danni in entrata, uscita, consegna — schema viste e dotazioni</div></div><div class="go">→</div></a>
+  <a class="card" href="targa-prova.html"><div><div class="n">Autorizzazione targa prova <span class="tag s">stock</span> <span class="tag t">timbro</span></div><div class="d">Uso esclusivamente aziendale — art. 98 CdS, registro autorizzati</div></div><div class="go">→</div></a>
+  <a class="card" href="mappa.html"><div><div class="n">Mappa della modulistica <span class="tag c">riferimento</span></div><div class="d">Quale modulo in quale fase — non si compila</div></div><div class="go">→</div></a>
+</div>
+<footer>Stock sempre aggiornato da StockSpark → magazzino.json · Timbro ricostruito dal timbro reale, senza sigla a penna · Indice: autosalmaso2026.github.io/Stock/moduli.html</footer>
+</body>
+</html>
