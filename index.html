@@ -419,9 +419,35 @@ build();
  }
  function bindFilters(){['f_text','f_marca','f_tipo','f_pmin','f_pmax'].forEach(function(id){var e=gg(id);if(e&&!e._b){e._b=1;e.addEventListener('input',applyFilters);e.addEventListener('change',applyFilters);}});}
  function loadData(d){ALLCARS=d;populateMarche(d);render(d);gg('auto_status').textContent=d.length+' veicoli disponibili (auto e moto)';bindFilters();}
+ function _qp(){var o={},s=(location.search||'').replace(/^\?/,'');var hs=(location.hash||'').replace(/^#/,'');if(hs)s=s?(s+'&'+hs):hs;s.split('&').forEach(function(kv){if(!kv)return;var i=kv.indexOf('=');var k=decodeURIComponent((i<0?kv:kv.slice(0,i)).replace(/\+/g,' '));var val=i<0?'':decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '));o[k.toLowerCase()]=val;});return o;}
+ function applyPrefill(){
+  try{
+   var q=_qp();if(!q.targa&&!q.cliente&&!q.prezzo&&!q.desc)return;
+   var c=null;
+   if(q.targa){var t=q.targa.toString().trim().toLowerCase();c=(ALLCARS||[]).filter(function(x){return (x.targa||'').toString().trim().toLowerCase()===t;})[0]||null;}
+   if(c){
+    if(gg('v_marca'))gg('v_marca').value=c.marca||'';
+    if(gg('v_modello'))gg('v_modello').value=c.modello||'';
+    if(gg('v_colore'))gg('v_colore').value=c.colore||'';
+    if(gg('v_targa'))gg('v_targa').value=c.targa||'';
+    if(gg('v_telaio'))gg('v_telaio').value=c.telaio||'';
+    if(gg('v_interni'))gg('v_interni').value=c.interni||'';
+    if(gg('v_imm'))gg('v_imm').value=c.imm||'';
+    if(c.prezzo&&gg('p_prezzo'))gg('p_prezzo').value=c.prezzo;
+    var seg=document.querySelector('#seg button[data-c="'+((c.tipo==='Nuovo')?'nuovo':'usato')+'"]');if(seg)seg.click();
+   } else {
+    if(q.desc){var _p=q.desc.trim().split(/\s+/);if(gg('v_marca'))gg('v_marca').value=_p[0]||q.desc;if(gg('v_modello')&&_p.length>1)gg('v_modello').value=_p.slice(1).join(' ');}
+    if(q.targa&&gg('v_targa'))gg('v_targa').value=q.targa;
+   }
+   if(q.colore&&gg('v_colore')&&!gg('v_colore').value)gg('v_colore').value=q.colore;
+   if(q.prezzo&&gg('p_prezzo'))gg('p_prezzo').value=(''+q.prezzo).replace(/[^\d]/g,'');
+   if(q.cliente&&gg('a_nome'))gg('a_nome').value=q.cliente;
+   if(typeof build==='function')build();
+  }catch(e){}
+ }
  async function init(){
-  for(var i=0;i<MAGAZZINO_URLS.length;i++){try{var r=await fetch(MAGAZZINO_URLS[i],{cache:'no-store'});if(r.ok){var d=await r.json();if(d&&d.length){loadData(d);return;}}}catch(e){}}
-  ALLCARS=STOCK;populateMarche(STOCK);render(STOCK);bindFilters();
+  for(var i=0;i<MAGAZZINO_URLS.length;i++){try{var r=await fetch(MAGAZZINO_URLS[i],{cache:'no-store'});if(r.ok){var d=await r.json();if(d&&d.length){loadData(d);applyPrefill();return;}}}catch(e){}}
+  ALLCARS=STOCK;populateMarche(STOCK);render(STOCK);bindFilters();applyPrefill();
   gg('auto_status').textContent=STOCK.length+' veicoli (campione dimostrativo) \u2014 diventeranno tutti, live, quando colleghiamo il magazzino';
  }
  function pick(){

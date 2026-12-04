@@ -142,8 +142,9 @@
 .actionbar .opt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#333;cursor:pointer;user-select:none}.actionbar .opt input{width:auto;margin:0;transform:scale(1.15)}
 .sheet .chk{font-size:8.6pt;margin:3px 0;line-height:1.4}.sheet .chk .bx{display:inline-block;width:11px;height:11px;border:1px solid #333;text-align:center;line-height:10px;margin-right:6px;font-size:8pt;vertical-align:-1px}
 .sheet .grid4{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.sheet .box{flex:1 1 calc(50% - 5px);box-sizing:border-box;border:1px solid #333;border-radius:4px;height:92px;position:relative}
-.sheet .box .lbl{position:absolute;top:3px;left:6px;font-size:7pt;color:#777;text-transform:uppercase;letter-spacing:.5px}
+.sheet .carbox{flex:1 1 calc(50% - 5px);box-sizing:border-box;border:1px solid #333;border-radius:4px;height:134px;position:relative;padding:17px 6px 5px}
+.sheet .carbox .lbl{position:absolute;top:4px;left:7px;font-size:7pt;color:#777;text-transform:uppercase;letter-spacing:.5px}
+.sheet .carbox .carimg{width:100%;height:100%;display:block}
 textarea{width:100%;border:1px solid var(--line);background:var(--field);border-radius:var(--radius-sm);padding:11px 12px;font-size:16px;font-family:inherit;color:var(--ink);min-height:70px;resize:vertical}
 .form .ckrow{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;font-weight:600;color:#454b54;cursor:pointer}.form .ckrow input{width:auto;margin:0;transform:scale(1.2)}
 </style>
@@ -196,7 +197,7 @@ textarea{width:100%;border:1px solid var(--line);background:var(--field);border-
 </div>
   </div>
   <div class="previewcol">
-    <div class="actionbar"><button class="btn primary" onclick="window.print()">🖨 Stampa / Salva PDF</button><button class="btn ghost" onclick="svuota()">Svuota campi</button></div>
+    <div class="actionbar"><label class="opt"><input type="checkbox" id="opt_timbro"> Timbro concessionaria</label><button class="btn primary" onclick="window.print()">🖨 Stampa / Salva PDF</button><button class="btn ghost" onclick="svuota()">Svuota campi</button></div>
     <div class="stage"><div class="sheet" id="sheet"></div></div>
   </div>
 </div>
@@ -240,10 +241,10 @@ function build(){
 
   <h3>Schema — segnare i danni sulle viste</h3>
   <div class="grid4">
-    <div class="box"><span class="lbl">Anteriore</span></div>
-    <div class="box"><span class="lbl">Posteriore</span></div>
-    <div class="box"><span class="lbl">Lato sinistro</span></div>
-    <div class="box"><span class="lbl">Lato destro</span></div>
+    <div class="carbox"><span class="lbl">Anteriore</span><svg class="carimg" viewBox="0 0 180 120" preserveAspectRatio="xMidYMid meet"><g fill="#fff" stroke="#333" stroke-width="2.2"><rect x="18" y="100" width="26" height="15" rx="4"/><rect x="136" y="100" width="26" height="15" rx="4"/></g><g fill="none" stroke="#333" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M55,18 L125,18 C132,18 136,21 140,30 L146,46 L34,46 L40,30 C44,21 48,18 55,18 Z"/><path d="M26,46 L154,46 C162,46 168,52 168,62 L168,96 C168,100 165,103 160,103 L20,103 C15,103 12,100 12,96 L12,62 C12,52 18,46 26,46 Z"/><rect x="66" y="70" width="48" height="12" rx="3"/><path d="M22,55 L48,55 C52,55 54,57 54,61 L54,65 L22,65 Z"/><path d="M158,55 L132,55 C128,55 126,57 126,61 L126,65 L158,65 Z"/><rect x="74" y="88" width="32" height="10" rx="1.5"/></g></svg></div>
+    <div class="carbox"><span class="lbl">Posteriore</span><svg class="carimg" viewBox="0 0 180 120" preserveAspectRatio="xMidYMid meet"><g fill="#fff" stroke="#333" stroke-width="2.2"><rect x="18" y="100" width="26" height="15" rx="4"/><rect x="136" y="100" width="26" height="15" rx="4"/></g><g fill="none" stroke="#333" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M50,18 L130,18 C136,18 139,21 142,30 L148,46 L32,46 L38,30 C41,21 44,18 50,18 Z"/><path d="M52,24 L128,24 L138,43 L42,43 Z"/><path d="M26,46 L154,46 C162,46 168,52 168,62 L168,96 C168,100 165,103 160,103 L20,103 C15,103 12,100 12,96 L12,62 C12,52 18,46 26,46 Z"/><rect x="18" y="54" width="30" height="16" rx="3"/><rect x="132" y="54" width="30" height="16" rx="3"/><path d="M12,78 L168,78"/><rect x="70" y="84" width="40" height="12" rx="1.5"/></g></svg></div>
+    <div class="carbox"><span class="lbl">Lato sinistro</span><svg class="carimg" viewBox="0 0 240 110" preserveAspectRatio="xMidYMid meet"><g fill="none" stroke="#333" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M16,80 C16,69 24,64 40,62 L66,58 L92,36 C97,32 102,31 110,31 L158,31 C168,31 175,35 181,45 L196,61 L214,65 C223,67 226,72 226,80"/><path d="M30,80 L210,80"/><path d="M98,37 L150,37 L168,55 L84,55 Z"/><path d="M124,37 L124,55"/><path d="M70,60 L70,78"/><path d="M176,62 L176,78"/><path d="M118,63 L134,63"/></g><g fill="#fff" stroke="#333" stroke-width="2.2"><circle cx="72" cy="82" r="17"/><circle cx="180" cy="82" r="17"/></g><g fill="none" stroke="#333" stroke-width="1.6"><circle cx="72" cy="82" r="7"/><circle cx="180" cy="82" r="7"/></g></svg></div>
+    <div class="carbox"><span class="lbl">Lato destro</span><svg class="carimg" viewBox="0 0 240 110" preserveAspectRatio="xMidYMid meet"><g transform="translate(240,0) scale(-1,1)"><g fill="none" stroke="#333" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M16,80 C16,69 24,64 40,62 L66,58 L92,36 C97,32 102,31 110,31 L158,31 C168,31 175,35 181,45 L196,61 L214,65 C223,67 226,72 226,80"/><path d="M30,80 L210,80"/><path d="M98,37 L150,37 L168,55 L84,55 Z"/><path d="M124,37 L124,55"/><path d="M70,60 L70,78"/><path d="M176,62 L176,78"/><path d="M118,63 L134,63"/></g><g fill="#fff" stroke="#333" stroke-width="2.2"><circle cx="72" cy="82" r="17"/><circle cx="180" cy="82" r="17"/></g><g fill="none" stroke="#333" stroke-width="1.6"><circle cx="72" cy="82" r="7"/><circle cx="180" cy="82" r="7"/></g></g></svg></div>
   </div>
   <div class="fx" style="font-size:7pt;color:#777;margin-top:3px">Legenda: X graffio · O ammaccatura · // abrasione · * rottura</div>
 
@@ -254,7 +255,7 @@ function build(){
   ${dot}
 
   <div class="firme" style="margin-top:20px">
-    <div class="c"><div class="ln">Rilevato da (per Autosalmaso)${v('op_nome')?(' — '+esc(v('op_nome'))):''}</div></div>
+    <div class="c">${timbroOn()}<div class="ln">Rilevato da (per Autosalmaso)${v('op_nome')?(' — '+esc(v('op_nome'))):''}</div></div>
     <div class="c"><div class="ln">Firma della controparte</div></div>
   </div>`;
   render(body);

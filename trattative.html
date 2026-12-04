@@ -104,6 +104,8 @@ select.sel{background:var(--panel);border:1px solid var(--line);color:var(--txt)
 .card.assigned:hover{opacity:.8}
 .card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .card .brand{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mut2)}
+.card .brandrow{display:flex;align-items:center;gap:6px;min-width:0}
+.bbadge{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 5px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.3px;flex:none;line-height:1}
 .card .desc{font-weight:650;font-size:14px;margin:2px 0 4px;line-height:1.25}
 .card .meta{font-size:11.5px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
 .card .val{font-size:15px;font-weight:700;color:var(--txt);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -277,7 +279,7 @@ select.sel{background:var(--panel);border:1px solid var(--line);color:var(--txt)
     <img class="applogo" src="data:image/png;base64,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" alt="Autosalmaso">
     <div>
       <h1>Magazzino interattivo</h1>
-      <p>Gestione magazzino · Autosalmaso · stock al <span id="stockdate">30/09/2026</span> · <span id="hsub"></span> <span id="pricemode" class="pbadge"></span></p>
+      <p>Gestione magazzino · Autosalmaso · stock al <span id="stockdate">—</span> · <span id="hsub"></span> <span id="pricemode" class="pbadge"></span></p>
     </div>
   </header>
   <header>
@@ -299,6 +301,14 @@ select.sel{background:var(--panel);border:1px solid var(--line);color:var(--txt)
       <div class="toolbar">
         <input class="search" id="search" placeholder="Cerca marca, modello o targa…">
         <select class="sel" id="brand"></select>
+        <select class="sel" id="age">
+          <option value="">Anzianità (tutte)</option>
+          <option value="le1">Fino a 1 anno</option>
+          <option value="le3">Fino a 3 anni</option>
+          <option value="le5">Fino a 5 anni</option>
+          <option value="gt5">Oltre 5 anni</option>
+          <option value="gt10">Oltre 10 anni</option>
+        </select>
         <select class="sel" id="sort">
           <option value="desc">Nome A→Z</option>
           <option value="brand">Marca</option>
@@ -348,7 +358,7 @@ select.sel{background:var(--panel);border:1px solid var(--line);color:var(--txt)
 <script>
 const DEFAULT_STOCK = [{"id": 0, "desc": "ALFA ROMEO SPIDER DUETTO", "brand": "ALFA", "targa": "PD707750", "anno": 2022, "valore": 27000, "iva": "NO", "cat": "vendita", "carico": "2022-03-01"}, {"id": 1, "desc": "ALFA ROMEO STELVIO", "brand": "ALFA", "targa": "FT154CH", "anno": 2024, "valore": 23000, "iva": "SI", "cat": "vendita", "carico": "2024-12-01"}, {"id": 2, "desc": "AUDI A1 SB", "brand": "AUDI", "targa": "GR412WL", "anno": 2026, "valore": 15150, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 3, "desc": "AUDI A6 ALLROAD QUATTRO", "brand": "AUDI", "targa": "GC438BK", "anno": 2024, "valore": 35000, "iva": "SI", "cat": "vendita", "carico": "2024-12-01"}, {"id": 4, "desc": "AUDI A6 ALLROAD QUATTRO", "brand": "AUDI", "targa": "GF607HB", "anno": 2026, "valore": 18500, "iva": "SI", "cat": "vendita", "carico": "2026-05-01"}, {"id": 5, "desc": "AUDI S6 AVANT", "brand": "AUDI", "targa": "FY950WV", "anno": 2025, "valore": 60000, "iva": "NO", "cat": "vendita", "carico": "2025-01-01"}, {"id": 6, "desc": "AUDI Q3", "brand": "AUDI", "targa": "GN905XM", "anno": 2026, "valore": 29000, "iva": "SI", "cat": "vendita", "carico": "2026-07-01"}, {"id": 7, "desc": "AUDI Q3", "brand": "AUDI", "targa": "GJ204LN", "anno": 2026, "valore": 25150, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 8, "desc": "AUDI Q3 ADVANCE", "brand": "AUDI", "targa": "GJ814TT", "anno": 2025, "valore": 32000, "iva": "SI", "cat": "vendita", "carico": "2025-09-01"}, {"id": 9, "desc": "AUDI SQ8", "brand": "AUDI", "targa": "GA937PG", "anno": 2025, "valore": 70000, "iva": "NO", "cat": "vendita", "carico": "2025-08-01"}, {"id": 10, "desc": "AUDI Q5", "brand": "AUDI", "targa": "GM534KT", "anno": 2025, "valore": 46000, "iva": "NO", "cat": "vendita", "carico": "2025-10-01"}, {"id": 11, "desc": "AUDI Q5", "brand": "AUDI", "targa": "12026", "anno": 2026, "valore": 80276, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 12, "desc": "AUDI Q7", "brand": "AUDI", "targa": "921", "anno": 2026, "valore": 65758, "iva": "SI", "cat": "vendita", "carico": "2026-09-01"}, {"id": 13, "desc": "AUDI SQ5", "brand": "AUDI", "targa": "GN453YJ", "anno": 2026, "valore": 47500, "iva": "NO", "cat": "vendita", "carico": "2026-03-01"}, {"id": 14, "desc": "AUDI A6", "brand": "AUDI", "targa": "*167*", "anno": 2026, "valore": 75000, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 15, "desc": "AUDI Q8", "brand": "AUDI", "targa": "GD620ZP", "anno": 2025, "valore": 48500, "iva": "SI", "cat": "vendita", "carico": "2025-12-01"}, {"id": 16, "desc": "AUDI A3 SB", "brand": "AUDI", "targa": "GA391RW", "anno": 202, "valore": 19150, "iva": "NO", "cat": "vendita", "carico": null}, {"id": 17, "desc": "AUDI A3 SB", "brand": "AUDI", "targa": "GH783FV", "anno": 2026, "valore": 22150, "iva": "NO", "cat": "vendita", "carico": "2026-05-01"}, {"id": 18, "desc": "AUDI Q8", "brand": "AUDI", "targa": "GX718DJ", "anno": 2026, "valore": 70150, "iva": "SI", "cat": "vendita", "carico": "2026-09-01"}, {"id": 19, "desc": "AUDI A6 AVANT", "brand": "AUDI", "targa": "FP964LA", "anno": 2026, "valore": 18500, "iva": "NO", "cat": "vendita", "carico": "2026-06-01"}, {"id": 20, "desc": "audi a4", "brand": "AUDI", "targa": "gm881zs", "anno": 2026, "valore": 21793, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 21, "desc": "audi a4", "brand": "AUDI", "targa": "GH017LM", "anno": 2026, "valore": 24000, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 22, "desc": "BMW X1", "brand": "BMW", "targa": "563", "anno": 2026, "valore": 34892, "iva": "SI", "cat": "vendita", "carico": "2026-09-01"}, {"id": 23, "desc": "BMW 118I", "brand": "BMW", "targa": "HG477AJ", "anno": 2026, "valore": 25620, "iva": "SI", "cat": "vendita", "carico": "2026-07-01"}, {"id": 24, "desc": "BUNKERVAN FIAT MEMPH", "brand": "BUNKERVAN", "targa": "GY980XH", "anno": 2025, "valore": 87000, "iva": "SI", "cat": "vendita", "carico": "2025-12-01"}, {"id": 25, "desc": "DS 7", "brand": "DS", "targa": "GN252AV", "anno": 2026, "valore": 24500, "iva": "NO", "cat": "vendita", "carico": "2026-05-01"}, {"id": 26, "desc": "FIAT 500", "brand": "FIAT", "targa": "GN837NP", "anno": 2025, "valore": 16500, "iva": "SI", "cat": "vendita", "carico": "2025-09-01"}, {"id": 27, "desc": "FIAT 500", "brand": "FIAT", "targa": "*383*", "anno": 2026, "valore": 14500, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 28, "desc": "FORD FIESTA", "brand": "FORD", "targa": "CF957SP", "anno": 2024, "valore": 2000, "iva": "NO", "cat": "vendita", "carico": "2024-01-01"}, {"id": 29, "desc": "FORD FOCUS", "brand": "FORD", "targa": "GM471ZH", "anno": 2026, "valore": 17000, "iva": "SI", "cat": "vendita", "carico": "2026-02-01"}, {"id": 30, "desc": "FORD PUMA", "brand": "FORD", "targa": "GZ977JM", "anno": 2026, "valore": 17500, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 31, "desc": "LANCIA Y", "brand": "LANCIA", "targa": "EZ431SL", "anno": 2026, "valore": 3500, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 32, "desc": "PORSCHE CAYENNE", "brand": "PORSCHE", "targa": "GT888NH", "anno": 2024, "valore": 75000, "iva": "NO", "cat": "vendita", "carico": "2024-07-01"}, {"id": 33, "desc": "PORSCHE T COUPE", "brand": "PORSCHE", "targa": "PD954858", "anno": 2016, "valore": 50000, "iva": "NO", "cat": "vendita", "carico": "2016-06-01"}, {"id": 34, "desc": "PORSCHE PANAMERA 4EHYB", "brand": "PORSCHE", "targa": "FW409RT", "anno": 2025, "valore": 65000, "iva": "SI", "cat": "vendita", "carico": "2025-02-01"}, {"id": 35, "desc": "PORSCHE PANAMERA GTS", "brand": "PORSCHE", "targa": "FG821WD", "anno": 2026, "valore": 15150, "iva": "NO", "cat": "vendita", "carico": "2026-02-01"}, {"id": 36, "desc": "PORSCHE 911 CARRERA", "brand": "PORSCHE", "targa": "CH007EF", "anno": 2025, "valore": 38000, "iva": "NO", "cat": "vendita", "carico": "2025-07-01"}, {"id": 37, "desc": "PANAMERA 4 E-HYBRID", "brand": "PANAMERA", "targa": "GC161GK", "anno": 2025, "valore": 75000, "iva": "SI", "cat": "vendita", "carico": "2025-10-01"}, {"id": 38, "desc": "PORSCHE 911 GT3 RS", "brand": "PORSCHE", "targa": "*299*", "anno": 2025, "valore": 310000, "iva": "SI", "cat": "vendita", "carico": "2025-10-01"}, {"id": 39, "desc": "PORSCHE MACAN", "brand": "PORSCHE", "targa": "GN907XM", "anno": 2026, "valore": 70000, "iva": "SI", "cat": "vendita", "carico": "2026-05-01"}, {"id": 40, "desc": "PORSCHE CAYENNE E-HYBRD", "brand": "PORSCHE", "targa": "DM804RT", "anno": 2026, "valore": 2500, "iva": "NO", "cat": "vendita", "carico": "2026-02-01"}, {"id": 41, "desc": "PORSCHE 911 CARRERA 4S CABRIO", "brand": "PORSCHE", "targa": "*309*", "anno": 2026, "valore": 59000, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 42, "desc": "PORSCHE MACAN", "brand": "PORSCHE", "targa": "*744*", "anno": 2026, "valore": 55000, "iva": "NO", "cat": "vendita", "carico": "2026-06-01"}, {"id": 43, "desc": "PORCHE MACAN S", "brand": "PORSCHE", "targa": "GB985BL", "anno": 2026, "valore": 45000, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 44, "desc": "PORSCHE 911 TARGA 4", "brand": "PORSCHE", "targa": "HA399SH", "anno": 2026, "valore": 140000, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 45, "desc": "PORSCHE CAYENNE E-HYBRD", "brand": "PORSCHE", "targa": "HB447TE", "anno": 2029, "valore": 109314, "iva": "NO", "cat": "vendita", "carico": null}, {"id": 46, "desc": "PORSCHE CAYENNE", "brand": "PORSCHE", "targa": "HF585GS", "anno": 2026, "valore": 62098, "iva": "SI", "cat": "vendita", "carico": "2026-08-01"}, {"id": 47, "desc": "PORSCHE MACAN", "brand": "PORSCHE", "targa": "GN115ZT", "anno": 2026, "valore": 65150, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 48, "desc": "MASERATI QUATTROPORTE", "brand": "MASERATI", "targa": "CN544NJ", "anno": 2023, "valore": 25000, "iva": "NO", "cat": "vendita", "carico": "2023-07-01"}, {"id": 49, "desc": "MAZDA MX-30", "brand": "MAZDA", "targa": "GC161ZM", "anno": 2022, "valore": 27180, "iva": "NO", "cat": "vendita", "carico": "2022-02-01"}, {"id": 50, "desc": "MINI COOPER", "brand": "MINI", "targa": "*271*", "anno": 2026, "valore": 20740, "iva": "SI", "cat": "vendita", "carico": "2026-03-01"}, {"id": 51, "desc": "MINI COOPER", "brand": "MINI", "targa": "*700*", "anno": 2026, "valore": 19447, "iva": "SI", "cat": "vendita", "carico": "2026-02-01"}, {"id": 52, "desc": "MINI COOPER", "brand": "MINI", "targa": "EJ984DE", "anno": 2026, "valore": 4000, "iva": "NO", "cat": "vendita", "carico": "2026-03-01"}, {"id": 53, "desc": "MERCEDES B180", "brand": "MERCEDES", "targa": "FS921VL", "anno": 2025, "valore": 14500, "iva": "SI", "cat": "vendita", "carico": "2025-11-01"}, {"id": 54, "desc": "VW PASSAT", "brand": "VW", "targa": "FD219WZ", "anno": 2024, "valore": 19650, "iva": "NO", "cat": "vendita", "carico": "2024-11-01"}, {"id": 55, "desc": "VW T-CROSS", "brand": "VW", "targa": "*321*", "anno": 206, "valore": 20862, "iva": "SI", "cat": "vendita", "carico": null}, {"id": 56, "desc": "VW TUAREG", "brand": "VW", "targa": "2026-05-01 00:00:00", "anno": 2026, "valore": 38500, "iva": "SI", "cat": "vendita", "carico": "2026-05-01"}, {"id": 57, "desc": "VW TIGUAN", "brand": "VW", "targa": "GS645FD", "anno": 2026, "valore": 24500, "iva": "SI", "cat": "vendita", "carico": "2026-06-01"}, {"id": 58, "desc": "PEUGEOT 2008", "brand": "PEUGEOT", "targa": "GZ969JZ", "anno": 2026, "valore": 21500, "iva": "SI", "cat": "vendita", "carico": "2026-04-01"}, {"id": 59, "desc": "JAGUAR F-PACE", "brand": "JAGUAR", "targa": "FG351HH", "anno": 2024, "valore": 30000, "iva": "NO", "cat": "vendita", "carico": "2024-04-01"}, {"id": 60, "desc": "RANGE ROVER EVOQUE", "brand": "RANGE", "targa": "EV429KB", "anno": 2023, "valore": 17410, "iva": "NO", "cat": "vendita", "carico": "2023-03-01"}, {"id": 61, "desc": "RANGE ROVER SPORT", "brand": "RANGE", "targa": "FG255RA", "anno": 2024, "valore": 49686, "iva": "NO", "cat": "vendita", "carico": "2024-04-01"}, {"id": 62, "desc": "RENAULT CLIO", "brand": "RENAULT", "targa": "GD209DW", "anno": 2026, "valore": 12050, "iva": "NO", "cat": "vendita", "carico": "2026-04-01"}, {"id": 63, "desc": "JEEP COMPASS", "brand": "JEEP", "targa": "FS085KC", "anno": 2026, "valore": 12000, "iva": "NO", "cat": "vendita", "carico": "2026-07-01"}, {"id": 64, "desc": "JEEP WRANGLER", "brand": "JEEP", "targa": "GB100NJ", "anno": 2026, "valore": 35150, "iva": "NO", "cat": "vendita", "carico": "2026-09-01"}, {"id": 65, "desc": "SKODA KAROQ", "brand": "SKODA", "targa": "GS511KB", "anno": 2026, "valore": 20500, "iva": "SI", "cat": "vendita", "carico": "2026-06-01"}, {"id": 66, "desc": "VOLVO V60", "brand": "VOLVO", "targa": "FT938MS", "anno": 2023, "valore": 15318, "iva": "SI", "cat": "vendita", "carico": "2023-10-01"}, {"id": 67, "desc": "LAND ROVER DEFENDER", "brand": "LAND", "targa": "*016*", "anno": 2026, "valore": 20227, "iva": "SI", "cat": "vendita", "carico": "2026-06-01"}, {"id": 68, "desc": "CUPRA FORMENTOR", "brand": "CUPRA", "targa": "GG611PR", "anno": 2024, "valore": 28000, "iva": "", "cat": "stock", "carico": "2024-09-01"}, {"id": 69, "desc": "PORSCHE 911 VERSIONE 993 G.", "brand": "PORSCHE", "targa": "AM296CW", "anno": 2013, "valore": 140000, "iva": "", "cat": "stock", "carico": "2013-04-01"}, {"id": 70, "desc": "PORSCHE 911 CARRERA 993 NERO", "brand": "PORSCHE", "targa": "BX084PY", "anno": 2022, "valore": 130000, "iva": "", "cat": "stock", "carico": "2022-02-01"}, {"id": 71, "desc": "PORSCHE MACAN S DIESEL", "brand": "PORSCHE", "targa": "FC435JW", "anno": 2019, "valore": 45400, "iva": "", "cat": "stock", "carico": "2019-07-01"}, {"id": 72, "desc": "PORSCHE 911 TURBO  993     SRL", "brand": "PORSCHE", "targa": "DM993DF", "anno": 2007, "valore": 250000, "iva": "", "cat": "stock", "carico": "2007-11-01"}, {"id": 73, "desc": "KIA SPORTAGE", "brand": "KIA", "targa": "FP859WM", "anno": 2022, "valore": 18253, "iva": "", "cat": "stock", "carico": "2022-11-01"}, {"id": 74, "desc": "FORD TOURNEO", "brand": "FORD", "targa": "FE830LC", "anno": 2023, "valore": 12500, "iva": "", "cat": "stock", "carico": "2023-06-01"}, {"id": 75, "desc": "SUBARU IMPREZA", "brand": "SUBARU", "targa": "*721*", "anno": 2023, "valore": 25000, "iva": "", "cat": "stock", "carico": "2023-10-01"}, {"id": 76, "desc": "AUDI Q3", "brand": "AUDI", "targa": "EX886YE", "anno": 2022, "valore": 18000, "iva": "", "cat": "stock", "carico": "2022-05-01"}, {"id": 77, "desc": "VW GOLF", "brand": "VW", "targa": "GH609PZ", "anno": 2021, "valore": 31413, "iva": "", "cat": "stock", "carico": "2021-04-01"}, {"id": 78, "desc": "GOMMONE (natante)", "brand": "GOMMONE", "targa": "", "anno": null, "valore": 160000, "iva": "", "cat": "stock", "carico": null}, {"id": 79, "desc": "INDIAN SUPER CHIEF LIMITED", "brand": "INDIAN", "targa": "R4028177", "anno": 2024, "valore": 25400, "iva": "", "cat": "moto", "carico": "2024-11-01"}, {"id": 80, "desc": "INDIAN CHIEF", "brand": "INDIAN", "targa": "*434*", "anno": 2025, "valore": 18400, "iva": "", "cat": "moto", "carico": "2025-05-01"}, {"id": 81, "desc": "INDIAN CHIEF", "brand": "INDIAN", "targa": "2790", "anno": 2026, "valore": 26000, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 82, "desc": "INDIAN SPORTCHIEF", "brand": "INDIAN", "targa": "*109*", "anno": 2025, "valore": 22000, "iva": "", "cat": "moto", "carico": "2025-03-01"}, {"id": 83, "desc": "INDIAN CRF", "brand": "INDIAN", "targa": "*191*", "anno": 2025, "valore": 10692, "iva": "", "cat": "moto", "carico": "2025-02-01"}, {"id": 84, "desc": "INDIAN SCOUT SIXTY", "brand": "INDIAN", "targa": "6505", "anno": 2026, "valore": 10400, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 85, "desc": "INDIAN SCOUT", "brand": "INDIAN", "targa": "731", "anno": 2026, "valore": 13000, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 86, "desc": "INDIAN SCOUT 101", "brand": "INDIAN", "targa": "8340", "anno": 2026, "valore": 15750, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 87, "desc": "INDIAN SCOUT 101", "brand": "INDIAN", "targa": "8346", "anno": 2026, "valore": 15750, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 88, "desc": "HARLEY DAVIDSON SOFTAIL STD", "brand": "HARLEY", "targa": "CY56363", "anno": 2025, "valore": 14000, "iva": "", "cat": "moto", "carico": "2025-09-01"}, {"id": 89, "desc": "MICROLINO", "brand": "MICROLINO", "targa": "*366*", "anno": 2025, "valore": 18510, "iva": "", "cat": "moto", "carico": "2025-07-01"}, {"id": 90, "desc": "MICROLINO", "brand": "MICROLINO", "targa": "4838", "anno": 2026, "valore": 17746, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 91, "desc": "PIAGGIO APE 50 CROSS", "brand": "PIAGGIO", "targa": "*885*", "anno": 2024, "valore": 9300, "iva": "", "cat": "moto", "carico": "2024-12-01"}, {"id": 92, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "2075", "anno": 2026, "valore": 9511, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 93, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "2563", "anno": 2026, "valore": 11353, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 94, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "2440", "anno": 2026, "valore": 11353, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 95, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "7490", "anno": 2026, "valore": 10397, "iva": "", "cat": "moto", "carico": "2026-07-21"}, {"id": 96, "desc": "APRILIA RS 660", "brand": "APRILIA", "targa": "3980", "anno": 2026, "valore": 10397, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 97, "desc": "APRILIA RS 457", "brand": "APRILIA", "targa": "1151", "anno": 2026, "valore": 7366, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 98, "desc": "APRILIA RS 457", "brand": "APRILIA", "targa": "715", "anno": 2026, "valore": 7366, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 99, "desc": "APRILIA RX125", "brand": "APRILIA", "targa": "1964", "anno": 2026, "valore": 4926, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 100, "desc": "APRILIA SX", "brand": "APRILIA", "targa": "4335", "anno": 2026, "valore": 5013, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 101, "desc": "APRILIA SX", "brand": "APRILIA", "targa": "5005", "anno": 2026, "valore": 4056, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 102, "desc": "APRILIA RS 660 FATORY", "brand": "APRILIA", "targa": "1194", "anno": 2026, "valore": 12260, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 103, "desc": "APRILIA SX T660", "brand": "APRILIA", "targa": "2154", "anno": 2026, "valore": 11700, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 104, "desc": "APRILIA SX T660", "brand": "APRILIA", "targa": "1885", "anno": 2026, "valore": 11700, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 105, "desc": "APRILIA SX T660", "brand": "APRILIA", "targa": "1712", "anno": null, "valore": 10822, "iva": "", "cat": "moto", "carico": null}, {"id": 106, "desc": "APRILIA TUAREG", "brand": "APRILIA", "targa": "2137", "anno": 2026, "valore": 12260, "iva": "", "cat": "moto", "carico": "2026-06-30"}, {"id": 107, "desc": "APRILIA TUAREG TUONO", "brand": "APRILIA", "targa": "4125", "anno": 2026, "valore": 5466, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 108, "desc": "APRILIA TUAREG TUONO", "brand": "APRILIA", "targa": "2838", "anno": 2026, "valore": 5889, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 109, "desc": "APRILIA TUAREG TUONO", "brand": "APRILIA", "targa": "1200", "anno": 2026, "valore": 5707, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 110, "desc": "APRILIA TUAREG TUONO 660", "brand": "APRILIA", "targa": "1108", "anno": 2026, "valore": 12394, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 111, "desc": "APRILIA STELVIO", "brand": "APRILIA", "targa": "3662", "anno": 2026, "valore": 14008, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 112, "desc": "APRILIA STELVIO PFF", "brand": "APRILIA", "targa": "3257", "anno": 2026, "valore": 15177, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 113, "desc": "APRILIA STELVIO PFF", "brand": "APRILIA", "targa": "3286", "anno": 2026, "valore": 15177, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 114, "desc": "APRILIA STELVIO V100 MANDELLO", "brand": "APRILIA", "targa": "393", "anno": 2026, "valore": 14746, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 115, "desc": "APRILIA STELVIO V100 MANDELLO S", "brand": "APRILIA", "targa": "552", "anno": 2026, "valore": 17607, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 116, "desc": "APRILIA STELVIO V7", "brand": "APRILIA", "targa": "974", "anno": 2026, "valore": 8533, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 117, "desc": "APRILIA STELVIO V7", "brand": "APRILIA", "targa": "1079", "anno": 2026, "valore": 8576, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 118, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "1672", "anno": 2026, "valore": 7309, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 119, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "1915", "anno": 2026, "valore": 8100, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 120, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "2376", "anno": 2026, "valore": 9100, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 121, "desc": "APRILIA STELVIO V7 STONE", "brand": "APRILIA", "targa": "2567", "anno": 2026, "valore": 8143, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 122, "desc": "APRILIA STELVIO V7 SPORT", "brand": "APRILIA", "targa": "2362", "anno": 2026, "valore": 10660, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 123, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "3573", "anno": 2026, "valore": 12827, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 124, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "3549", "anno": 2026, "valore": 11828, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 125, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "3602", "anno": 2026, "valore": 12827, "iva": "", "cat": "moto", "carico": "2026-05-01"}, {"id": 126, "desc": "APRILIA V85", "brand": "APRILIA", "targa": "199", "anno": 2026, "valore": 11960, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 127, "desc": "APRILIA V86", "brand": "APRILIA", "targa": "445", "anno": 2026, "valore": 11177, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 128, "desc": "APRILIA V85TT", "brand": "APRILIA", "targa": "1733", "anno": 2026, "valore": 10760, "iva": "", "cat": "moto", "carico": "2026-04-01"}, {"id": 129, "desc": "DUCATI PANIGALE", "brand": "DUCATI", "targa": "FB09991", "anno": 2026, "valore": 20000, "iva": "", "cat": "moto", "carico": "2026-03-01"}, {"id": 130, "desc": "APRILIA RS", "brand": "APRILIA", "targa": "6502", "anno": 2026, "valore": 6669, "iva": "", "cat": "moto", "carico": "2026-09-24"}, {"id": 131, "desc": "APRILIA RSV4", "brand": "APRILIA", "targa": "116", "anno": 2026, "valore": 23542, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 132, "desc": "APRILIA TUONO 457", "brand": "APRILIA", "targa": "46204", "anno": 2026, "valore": 5889, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 133, "desc": "APRILIA TUONO V4", "brand": "APRILIA", "targa": "168", "anno": 2026, "valore": 18384, "iva": "", "cat": "moto", "carico": "2026-07-01"}, {"id": 134, "desc": "APRILIA TUONO V4 100", "brand": "APRILIA", "targa": "537", "anno": 2026, "valore": 12902, "iva": "", "cat": "moto", "carico": "2026-06-01"}, {"id": 135, "desc": "APRILIA STELVIO", "brand": "APRILIA", "targa": "DR25519", "anno": 2026, "valore": 2000, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 136, "desc": "SUZUKY V STORM", "brand": "SUZUKI", "targa": "EC60998", "anno": 2026, "valore": 3200, "iva": "", "cat": "moto", "carico": "2026-09-01"}, {"id": 137, "desc": "APRILIA DORSODURO", "brand": "APRILIA", "targa": "EK85047", "anno": 2026, "valore": 4000, "iva": "", "cat": "moto", "carico": "2026-08-01"}, {"id": 138, "desc": "K1600B", "brand": "K1600B", "targa": "FF86297", "anno": 2026, "valore": 23000, "iva": "", "cat": "moto", "carico": "2026-08-01"}];
 let STOCK = [];
-let STOCK_INFO = {date:"30/09/2026", source:"File magazzino 30/09/2026"};
+let STOCK_INFO = {date:"—", source:"dati locali di riserva"};
 const CATS = [
   {k:"vendita", label:"In vendita", color:"var(--vendita)"},
   {k:"stock",   label:"Non in vendita", color:"var(--stock)"},
@@ -359,7 +369,8 @@ const PALETTE = ["#d4af37","#2fb573","#4a90d9","#e2574c","#8a7cc9","#e08a3c","#4
 const LS_KEY = "autosalmaso_baratti_v1";
 const LS_STOCK = "autosalmaso_stock_v1";
 
-let state = { dealers:[], active:null, filter:{cat:"vendita", brand:"", q:"", sort:"desc"} };
+let state = { dealers:[], active:null, filter:{cat:"vendita", brand:"", q:"", sort:"desc", age:""} };
+let wantContract=false;
 let PHOTOS = {};      // {vehicleId: dataURL}
 let photodb = null;   // IndexedDB handle
 let VMETA = {};       // {vehicleId:{km:Number|null, colore:String}}
@@ -416,6 +427,11 @@ function toggleOnActive(vid){
 function filtered(){
   let r = STOCK.filter(v=>v.cat===state.filter.cat);
   if(state.filter.brand) r=r.filter(v=>v.brand===state.filter.brand);
+  if(state.filter.age){ const f=state.filter.age, Y=new Date().getFullYear();
+    const ageOf=v=>{ const y=v.anno; if(!y||y<2005||y>Y+1) return null; return Y-y; };
+    r=r.filter(v=>{ const a=ageOf(v); if(a==null) return false;
+      if(f==="le1")return a<=1; if(f==="le3")return a<=3; if(f==="le5")return a<=5;
+      if(f==="gt5")return a>5; if(f==="gt10")return a>10; return true; }); }
   if(state.filter.q){ const q=state.filter.q.toLowerCase();
     r=r.filter(v=>(v.desc+" "+v.brand+" "+(v.targa||"")).toLowerCase().includes(q)); }
   const s=state.filter.sort;
@@ -451,6 +467,12 @@ function renderBrands(){
   if(!brands.includes(state.filter.brand)) state.filter.brand="";
   sel.innerHTML='<option value="">Tutte le marche</option>'+brands.map(b=>'<option '+(b===state.filter.brand?"selected":"")+'>'+b+'</option>').join("");
 }
+var BRANDCOL={"AUDI":"#bb0a1e","ALFA":"#8a1e2d","BMW":"#0066b1","MERCEDES":"#1c1c1c","PORSCHE":"#b12b28","PANAMERA":"#b12b28","VW":"#13193f","VOLKSWAGEN":"#13193f","FIAT":"#8e1b2e","FORD":"#1c3f94","MINI":"#1c1c1c","JEEP":"#35502f","RANGE":"#2e5e3a","LAND":"#2e5e3a","VOLVO":"#16447a","RENAULT":"#e8b500","PEUGEOT":"#00263a","SKODA":"#0e3a2f","JAGUAR":"#1b3a2a","MASERATI":"#0a2240","MAZDA":"#15202b","DS":"#5b2d3a","LANCIA":"#0a2a4a","CUPRA":"#9a5a3a","KIA":"#0b1f2a","SUBARU":"#123a7a","INDIAN":"#b5121b","HARLEY":"#d6531f","APRILIA":"#c21a2a","DUCATI":"#cc0000","PIAGGIO":"#0d2f6d","MICROLINO":"#2a8a8a","MICRO":"#2a8a8a","SUZUKI":"#e30613","K1600B":"#1c1c1c","BUNKERVAN":"#555b63","GOMMONE":"#1a6a8a"};
+function _hashCol(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "hsl("+(h%360)+",52%,32%)";}
+function _brandInit(b){var t=(b||"").replace(/[^A-Za-z]/g,"");if(!t)return "?";return (t.length<=3?t:t.slice(0,2)).toUpperCase();}
+function brandBadge(b){var key=(b||"").toUpperCase().trim();var col=BRANDCOL[key]||_hashCol(key);var fg="#fff";
+  if(col.charAt(0)==="#"&&col.length>=7){var r=parseInt(col.substr(1,2),16),g=parseInt(col.substr(3,2),16),bl=parseInt(col.substr(5,2),16);if((0.299*r+0.587*g+0.114*bl)>150)fg="#1a1a1a";}
+  return '<span class="bbadge" style="background:'+col+';color:'+fg+'">'+_brandInit(b)+'</span>';}
 function renderGrid(){
   const g=document.getElementById("grid"); g.innerHTML="";
   const list=filtered();
@@ -472,7 +494,7 @@ function renderGrid(){
       +'</div>';
     card.innerHTML=
       '<div class="top"><div style="min-width:0">'
-      +'<div class="brand">'+v.brand+'</div>'
+      +'<div class="brandrow">'+brandBadge(v.brand)+'<span class="brand">'+v.brand+'</span></div>'
       +'<div class="desc">'+v.desc+'</div>'
       +'<div class="meta">'+(v.targa?'<span>'+v.targa+'</span>':'')+(v.anno?'<span>'+v.anno+'</span>':'')+'<span>IVA '+(v.iva||'—')+'</span></div>'
       +'</div>'
@@ -520,7 +542,8 @@ function renderDeal(){
   const totP=d.prendo.reduce((s,p)=>s+(+p.val||0),0);
   const diff=totC-totP;
   let congClass="pari", congLbl="In pari", congVal=euro(0);
-  if(diff>0){ congClass="fav"; congLbl="Conguaglio a nostro favore"; congVal=euro(diff); }
+  if(!d.prendo.length){ congClass="fav"; congLbl="Totale vendita"; congVal=euro(totC); }
+  else if(diff>0){ congClass="fav"; congLbl="Conguaglio a nostro favore"; congVal=euro(diff); }
   else if(diff<0){ congClass="sfav"; congLbl="Conguaglio a suo favore"; congVal=euro(-diff); }
 
   let h='<div class="deal">';
@@ -566,8 +589,7 @@ function renderDeal(){
 
   // conguaglio
   h+='<div class="cong '+congClass+'">'
-    +'<div class="r">Valore ceduto <b>'+euro(totC)+'</b></div>'
-    +'<div class="r">Valore ricevuto <b>'+euro(totP)+'</b></div>'
+    +(d.prendo.length?('<div class="r">Valore ceduto <b>'+euro(totC)+'</b></div><div class="r">Valore ricevuto <b>'+euro(totP)+'</b></div>'):'')
     +'<div class="big"><span class="cl">'+congLbl+'</span><span class="cv">'+congVal+'</span></div></div>';
 
   // actions
@@ -575,6 +597,17 @@ function renderDeal(){
     +'<button class="primary" id="aPdf">Proposta PDF</button>'
     +'<button id="aCopy">Copia riepilogo</button>'
     +'</div>';
+  h+='<label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--txt);cursor:pointer;user-select:none">'
+    +'<input type="checkbox" id="aContract" style="width:auto;transform:scale(1.15)"'+(wantContract?' checked':'')+'> Allega anche il contratto di vendita (uno per veicolo)</label>';
+  if(wantContract){
+    h+='<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">';
+    if(!cedoV.length){ h+='<div class="none">Aggiungi un veicolo per generare il contratto.</div>'; }
+    else cedoV.forEach(v=>{ const sell=sellPriceOf(d,v);
+      const _vmc=((VMETA[v.id]||{}).colore)||''; const url='index.html?targa='+encodeURIComponent(v.targa||'')+'&cliente='+encodeURIComponent(d.name||'')+'&prezzo='+encodeURIComponent(sell)+'&desc='+encodeURIComponent(v.desc||'')+'&colore='+encodeURIComponent(_vmc)+'&anno='+encodeURIComponent(v.anno||'');
+      h+='<a href="'+url+'" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--txt);text-decoration:none;font-size:13px"><span>\ud83d\udcc4 Contratto \u2014 '+esc(v.desc)+(v.targa?' \u00b7 '+esc(v.targa):'')+'</span><span style="color:var(--acc2);white-space:nowrap">apri \u203a</span></a>';
+    });
+    h+='</div>';
+  }
   h+='<div class="actions" style="margin-top:7px">'
     +'<button id="aSvuota">Svuota</button>'
     +'<button class="danger" id="aDel">Elimina</button>'
@@ -585,6 +618,7 @@ function renderDeal(){
   // wire
   document.getElementById("dn").onchange=e=>{ d.name=e.target.value.trim()||d.name; renderDealers(); save(); };
   document.getElementById("aPdf").onclick=()=>generaProposta(d);
+  (function(){ const _ac=document.getElementById("aContract"); if(_ac) _ac.onchange=e=>{ wantContract=e.target.checked; renderDeal(); }; })();
   body.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ d.cedo=d.cedo.filter(x=>String(x)!==b.dataset.rm); if(d.prezzi)delete d.prezzi[b.dataset.rm]; if(d.vendita)delete d.vendita[b.dataset.rm]; renderAll(); save(); });
   body.querySelectorAll("[data-price]").forEach(el=>el.onclick=()=>{ const v=byId(el.dataset.price); if(v) editPrice(d,v,el); });
   body.querySelectorAll("[data-ph]").forEach(el=>el.onclick=e=>{ e.stopPropagation(); const id=el.dataset.ph;
@@ -627,7 +661,7 @@ function summaryText(d){
   const diff=totC-totP;
   let L=[];
   L.push("PROPOSTA DI PERMUTA — "+d.name);
-  L.push("Autosalmaso · stock al "+((STOCK_INFO&&STOCK_INFO.date)||"30/09/2026"));
+  L.push("Autosalmaso"+((STOCK_INFO&&STOCK_INFO.date&&STOCK_INFO.date!=="—")?(" · stock al "+STOCK_INFO.date):""));
   L.push("");
   L.push("CEDIAMO ("+cedoV.length+" veicoli) — "+euro(totC));
   cedoV.forEach(v=>L.push("  • "+v.desc+(v.targa?" ("+v.targa+")":"")+" — "+euro(priceOf(d,v))));
@@ -653,49 +687,111 @@ async function generaProposta(d){
   if(!cedoV.length){ toast("Aggiungi almeno un veicolo"); return; }
   if(!window.jspdf||!window.jspdf.jsPDF){ toast("Libreria PDF non pronta, riprova"); return; }
   toast("Genero il PDF…");
-  const downloads=(window.claude&&window.claude.use)? await window.claude.use("downloads"):null;
   const { jsPDF }=window.jspdf;
   const doc=new jsPDF({unit:"mm",format:"a4"});
-  const W=210, M=14;
+  const W=210,H=297,M=14,ACC=[200,16,46],DARK=[27,27,31],INK=[27,31,39],GRY=[120,126,134];
   const logoEl=document.querySelector(".applogo");
-  // header band
-  doc.setFillColor(27,27,31); doc.rect(0,0,W,26,"F");
-  if(logoEl){ try{ doc.addImage(logoEl.src,"PNG",M,8,36,11); }catch(e){} }
-  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(15);
-  doc.text("Proposta commerciale",W-M,13,{align:"right"});
-  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(200,200,200);
-  doc.text("Autosalmaso S.r.l.  ·  "+new Date().toLocaleDateString("it-IT"),W-M,19,{align:"right"});
-  doc.setFillColor(200,16,46); doc.rect(0,26,W,1.2,"F");
-  let y=38;
-  doc.setTextColor(27,31,39); doc.setFont("helvetica","bold"); doc.setFontSize(12);
-  doc.text("Spett.le "+(d.name||"Cliente"),M,y); y+=9;
-  let tot=0;
+  const today=new Date().toLocaleDateString("it-IT");
+  const propNo=(new Date().getFullYear())+"-"+String(Math.floor(Date.now()/1000)%100000).padStart(5,"0");
+  function header(){
+    doc.setFillColor(DARK[0],DARK[1],DARK[2]); doc.rect(0,0,W,30,"F");
+    if(logoEl){ try{ doc.addImage(logoEl.src,"PNG",M,9,40,12); }catch(e){} }
+    doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(16);
+    doc.text("PROPOSTA COMMERCIALE",W-M,14,{align:"right"});
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(190,190,195);
+    doc.text("n. "+propNo+"   ·   "+today,W-M,20.5,{align:"right"});
+    doc.setFillColor(ACC[0],ACC[1],ACC[2]); doc.rect(0,30,W,1.4,"F");
+  }
+  function footer(){
+    const fy=H-16;
+    doc.setDrawColor(224,227,231); doc.setLineWidth(0.3); doc.line(M,fy,W-M,fy);
+    doc.setFont("helvetica","bold"); doc.setFontSize(7.5); doc.setTextColor(INK[0],INK[1],INK[2]);
+    doc.text("AUTOSALMASO S.r.l.",M,fy+5);
+    doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(GRY[0],GRY[1],GRY[2]);
+    doc.text("Via dell'Industria, 20 — 35010 Vigodarzere (PD)   ·   P. IVA 03560600284   ·   Tel. 049 8841878   ·   amministrazione@autosalmaso.it",M,fy+9);
+    doc.text("Proposta riservata e valida salvo venduto.",M,fy+12.5);
+  }
+  let y=0;
+  function ensure(hh){ if(y+hh>H-22){ footer(); doc.addPage(); header(); y=40; } }
+  function sectionTitle(txt){
+    ensure(12);
+    doc.setFillColor(245,246,248); doc.roundedRect(M,y,W-2*M,8,1.5,1.5,"F");
+    doc.setFillColor(ACC[0],ACC[1],ACC[2]); doc.rect(M,y,2.2,8,"F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(INK[0],INK[1],INK[2]);
+    doc.text(txt,M+6,y+5.4); y+=12;
+  }
+  header(); y=40;
+  doc.setTextColor(INK[0],INK[1],INK[2]); doc.setFont("helvetica","bold"); doc.setFontSize(12);
+  doc.text("Spett.le "+(d.name||"Commerciante"),M,y); y+=7;
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(70,74,82);
+  doc.text("Con la presente Vi sottoponiamo la nostra proposta per le vetture di seguito dettagliate.",M,y); y+=9;
+
+  let totC=0;
+  sectionTitle("VEICOLI PROPOSTI");
   cedoV.forEach(v=>{
-    const boxH=30;
-    if(y+boxH>284){ doc.addPage(); y=20; }
-    const sell=sellPriceOf(d,v); tot+=sell;
-    doc.setDrawColor(216,220,226); doc.setLineWidth(0.3); doc.roundedRect(M,y,W-2*M,boxH,2,2,"S");
+    const sell=sellPriceOf(d,v); totC+=sell;
+    const boxH=28; ensure(boxH+4);
+    doc.setDrawColor(224,227,231); doc.setLineWidth(0.3); doc.roundedRect(M,y,W-2*M,boxH,2,2,"S");
     let tx=M+5;
-    if(PHOTOS[v.id]){ try{ doc.addImage(PHOTOS[v.id],"JPEG",M+3,y+3,36,24); tx=M+3+36+5; }catch(e){} }
-    doc.setTextColor(27,31,39); doc.setFont("helvetica","bold"); doc.setFontSize(12);
-    doc.text(v.desc,tx,y+9,{maxWidth:W-2*M-(tx-M)-42});
+    if(PHOTOS[v.id]){ try{ doc.addImage(PHOTOS[v.id],"JPEG",M+3,y+3,34,22); tx=M+3+34+5; }catch(e){} }
+    doc.setTextColor(INK[0],INK[1],INK[2]); doc.setFont("helvetica","bold"); doc.setFontSize(11.5);
+    doc.text(v.desc,tx,y+9,{maxWidth:W-2*M-(tx-M)-46});
     const m=VMETA[v.id]||{};
     const specs=[(v.anno?("Anno "+v.anno):""),((m.km!=null&&m.km!=="")?fmtKm(m.km):""),(m.colore?("Colore "+m.colore):""),(v.targa?("Targa "+v.targa):"")].filter(Boolean).join("    ·    ");
-    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(90,96,105);
-    doc.text(specs||" ",tx,y+17);
-    doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(200,16,46);
-    doc.text(euro(sell),W-M-5,y+19,{align:"right"});
-    y+=boxH+5;
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(GRY[0],GRY[1],GRY[2]);
+    doc.text(specs||" ",tx,y+16,{maxWidth:W-2*M-(tx-M)-46});
+    doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(ACC[0],ACC[1],ACC[2]);
+    doc.text(euro(sell),W-M-4,y+15,{align:"right"});
+    y+=boxH+4;
   });
-  if(y+16>290){ doc.addPage(); y=20; }
-  doc.setDrawColor(200,16,46); doc.setLineWidth(0.5); doc.line(M,y,W-M,y); y+=8;
-  doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(27,31,39);
-  doc.text("Totale proposta",M,y); doc.text(euro(tot),W-M,y,{align:"right"});
-  const blob=doc.output("blob");
+  ensure(9);
+  doc.setDrawColor(224,227,231); doc.setLineWidth(0.3); doc.line(M,y-1,W-M,y-1);
+  doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(INK[0],INK[1],INK[2]);
+  doc.text("Totale veicoli proposti",M+2,y+4); doc.text(euro(totC),W-M-4,y+4,{align:"right"}); y+=10;
+
+  let totP=0;
+  if(d.prendo && d.prendo.length){
+    y+=2; sectionTitle("VEICOLI IN PERMUTA");
+    d.prendo.forEach(p=>{
+      const val=+p.val||0; totP+=val; const rh=11; ensure(rh);
+      doc.setFont("helvetica","bold"); doc.setFontSize(10.5); doc.setTextColor(INK[0],INK[1],INK[2]);
+      doc.text(p.desc||"-",M+2,y+4,{maxWidth:W-2*M-48});
+      if(p.note){ doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(GRY[0],GRY[1],GRY[2]); doc.text(p.note,M+2,y+8.3,{maxWidth:W-2*M-48}); }
+      doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(70,74,82);
+      doc.text(euro(val),W-M-4,y+4,{align:"right"});
+      doc.setDrawColor(236,238,240); doc.setLineWidth(0.3); doc.line(M,y+rh-1.5,W-M,y+rh-1.5);
+      y+=rh;
+    });
+    ensure(9);
+    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(INK[0],INK[1],INK[2]);
+    doc.text("Totale permuta",M+2,y+4); doc.text(euro(totP),W-M-4,y+4,{align:"right"}); y+=10;
+  }
+
+  const diff=totC-totP;
+  ensure(26); y+=3;
+  doc.setFillColor(DARK[0],DARK[1],DARK[2]); doc.roundedRect(M,y,W-2*M,22,2.5,2.5,"F");
+  doc.setTextColor(210,212,216); doc.setFont("helvetica","normal"); doc.setFontSize(9);
+  doc.text("Totale proposta",M+6,y+8); doc.text(euro(totC),W/2-6,y+8,{align:"right"});
+  if(d.prendo && d.prendo.length){ doc.text("Permuta",M+6,y+15); doc.text("- "+euro(totP),W/2-6,y+15,{align:"right"}); }
+  const lbl=(!d.prendo||!d.prendo.length)?"Importo totale":(diff>0?"Conguaglio a nostro favore":(diff<0?"Conguaglio a Vostro favore":"Scambio alla pari"));
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(190,190,195);
+  doc.text(lbl,W-M-6,y+8,{align:"right"});
+  doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(255,255,255);
+  doc.text(euro(Math.abs(diff)),W-M-6,y+17,{align:"right"});
+  y+=30;
+
+  ensure(22);
+  const colW=(W-2*M-16)/2;
+  doc.setDrawColor(INK[0],INK[1],INK[2]); doc.setLineWidth(0.3);
+  doc.line(M,y+13,M+colW,y+13); doc.line(M+colW+16,y+13,W-M,y+13);
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(GRY[0],GRY[1],GRY[2]);
+  doc.text("Autosalmaso S.r.l.",M,y+17.5);
+  doc.text("Per accettazione — "+(d.name||""),M+colW+16,y+17.5);
+
+  footer();
   const fname="Proposta_"+((d.name||"commerciante").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")||"commerciante")+".pdf";
-  if(!downloads){ toast("Download non disponibile in questa vista"); return; }
-  try{ await downloads.save({filename:fname,data:blob}); toast("PDF pronto"); }
-  catch(e){ if(e&&e.code==="declined") toast("Download annullato"); else toast("Download non riuscito"); }
+  try{ doc.save(fname); toast("PDF pronto"); }
+  catch(e){ toast("Download non riuscito"); }
 }
 function exportBackup(){
   const data=JSON.stringify({dealers:state.dealers, active:state.active, vmeta:VMETA}, null, 2);
@@ -941,12 +1037,12 @@ function applyImportedStock(items, kind, fname){
   toast(STOCK.length+" veicoli caricati");
 }
 function loadStock(){
-  let items=null; const info={date:"30/09/2026", source:"File magazzino 30/09/2026", price:"carico"};
+  let items=null; const info={date:"—", source:"dati locali di riserva", price:"carico"};
   try{ const r=localStorage.getItem(LS_STOCK); if(r){ const d=JSON.parse(r); if(d&&Array.isArray(d.items)&&d.items.length){ items=d.items; if(d.date)info.date=d.date; if(d.source)info.source=d.source; if(d.price)info.price=d.price; } } }catch(e){}
   STOCK = items ? items : JSON.parse(JSON.stringify(DEFAULT_STOCK));
   normalizeStock(STOCK); STOCK_INFO=info;
 }
-function resetStock(){ try{ localStorage.removeItem(LS_STOCK); }catch(e){} loadStock(); state.filter.brand=""; renderAll(); updateStockInfo(); closeModal(); toast("Ripristinato stock 30/09/2026"); }
+function resetStock(){ try{ localStorage.removeItem(LS_STOCK); }catch(e){} loadStock(); state.filter.brand=""; renderAll(); updateStockInfo(); closeModal(); toast("Dati locali ripristinati"); }
 function updateStockInfo(){
   const h=document.getElementById("hsub"); if(h) h.textContent=STOCK.length+" veicoli ("+STOCK.filter(v=>v.cat==='vendita').length+" auto in vendita, "+STOCK.filter(v=>v.cat==='moto').length+" moto)";
   const sd=document.getElementById("stockdate"); if(sd) sd.textContent=(STOCK_INFO&&STOCK_INFO.date)||"—";
@@ -960,6 +1056,7 @@ function updateStockInfo(){
 /* ---------- init ---------- */
 document.getElementById("search").addEventListener("input",e=>{ state.filter.q=e.target.value; renderGrid(); });
 document.getElementById("brand").addEventListener("change",e=>{ state.filter.brand=e.target.value; renderGrid(); });
+document.getElementById("age").addEventListener("change",e=>{ state.filter.age=e.target.value; renderGrid(); });
 document.getElementById("sort").addEventListener("change",e=>{ state.filter.sort=e.target.value; renderGrid(); });
 document.getElementById("dataBtn").onclick=()=>openMenu("Foto e backup",[
   {label:"📷  Esporta foto (per un altro dispositivo)", fn:exportPhotos},
@@ -972,7 +1069,6 @@ document.getElementById("stockBtn").onclick=()=>openMenu("Carica magazzino",[
   {label:"🌐  Magazzino interno (GitHub) — prezzi di PRESA IN CARICO", fn:async()=>{ toast("Carico da GitHub…"); const ok=await loadFromGithub("interno"); if(ok){ state.filter.brand=""; renderAll(); updateStockInfo(); closeModal(); toast(STOCK.length+" veicoli (presa in carico)"); } else toast("Magazzino interno non ancora pubblicato su GitHub"); }},
   {label:"📄  Da file magazzino (Cristian) — presa in carico", fn:()=>chooseStockFile("cristian")},
   {label:"🔗  Da export StockSpark (.xlsx/.csv) — vendita", fn:()=>chooseStockFile("stockspark")},
-  {label:"↩︎  Ripristina stock del 30/09/2026 (presa in carico)", fn:resetStock},
 ]);
 /* ---------- mobile ---------- */
 function setMobileView(m){
@@ -1002,7 +1098,7 @@ async function init(){
   PHOTOS = await idbAll();
   loadMeta();
   load();
-  loadStock();                 // fallback immediato: locale / snapshot 30-09
+  loadStock();                 // fallback immediato: dati locali di riserva
   updateStockInfo();
   if(!state.dealers.length) addDealer("Commerciante 1"); else renderAll();
   updateMobile();
